@@ -1,0 +1,22 @@
+@layer theme, base, components, utilities;
+
+@import "tailwindcss/theme.css" layer(theme);
+@import "./global.css" layer(base);
+@import "./typography/typography.css";
+@import "../Shared/Navbar/navbar.css" layer(components);
+@import "../Shared/Footer/footer.css" layer(components);
+@import "../Pages/Auth/auth.css" layer(components);
+@import "../Pages/Home/home.css" layer(components);
+@import "../Pages/Home/Sections/Hero/hero.css" layer(components);
+@import "../Pages/Home/Sections/About/about.css" layer(components);
+@import "../Pages/Home/Sections/HowItWorks/how-it-works.css" layer(components);
+@import "../Pages/Home/Sections/Explore/explore.css" layer(components);
+@import "../Pages/Home/Sections/Participation/participation.css" layer(components);
+@import "../Pages/Home/Sections/Experience/experience.css" layer(components);
+@import "../Pages/Home/Sections/FAQ/faq.css" layer(components);
+@import "../Pages/Home/Sections/CTA/cta.css" layer(components);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+
+@source "../index.html";
+@source "../Pages/**/*.html";
+@source "../Shared/**/*.html";

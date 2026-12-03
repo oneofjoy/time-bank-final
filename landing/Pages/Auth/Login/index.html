@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Preview the TimeBank login form.">
+    <title>Log In | TimeBank</title>
+    <link rel="icon" href="../../../Assets/Logo/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../../../css/site.css">
+    <script src="../../../Shared/Shader/webgl-background.js" defer></script>
+    <script src="../auth-fluid.js" defer></script>
+    <script src="../auth.js" defer></script>
+  </head>
+  <body class="auth-page">
+    <a class="skip-link" href="#main-content">Skip to form</a>
+    <div aria-hidden="true" class="auth-backdrop">
+      <canvas class="auth-fluid" hidden></canvas>
+    </div>
+    <header class="site-container auth-header">
+      <a aria-label="TimeBank home" class="wordmark" href="../../../index.html#hero">
+        <img alt="TimeBank" height="724" src="../../../Assets/Logo/timebank-wordmark-color.png" width="2172">
+      </a>
+      <a class="auth-home label" href="../../../index.html#hero"><span aria-hidden="true">←</span> Back to home</a>
+    </header>
+    <main class="auth-content" id="main-content" tabindex="-1">
+      <section aria-labelledby="auth-title" class="auth-panel">
+        <h1 class="headline-2" id="auth-title">Log in to TimeBank</h1>
+        <p class="auth-description bodycopy-small">Find a skill to learn or share what you know.</p>
+        <p class="auth-preview bodycopy-small" id="auth-preview">Preview only. Use sample details to try the form.</p>
+        <form aria-describedby="auth-preview" class="auth-form" method="post" novalidate>
+          <fieldset class="auth-fields" disabled>
+            <div class="auth-field">
+              <label class="label" for="identifier">Email or username</label>
+              <input aria-describedby="identifier-error" class="auth-input" id="identifier" type="text" name="identifier" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="190" required>
+              <p class="auth-error bodycopy-small" hidden id="identifier-error"></p>
+            </div>
+            <div class="auth-field">
+              <label class="label" for="password">Password</label>
+              <div class="auth-password">
+                <input aria-describedby="password-error" class="auth-input" id="password" type="password" name="password" autocomplete="current-password" required>
+                <button aria-controls="password" aria-label="Show password" class="auth-password-toggle label" data-password-toggle type="button">Show</button>
+              </div>
+              <p class="auth-error bodycopy-small" hidden id="password-error"></p>
+            </div>
+            <button class="button button--primary auth-submit" type="submit">Log In <span aria-hidden="true">→</span></button>
+          </fieldset>
+          <p aria-live="polite" class="auth-status bodycopy-small" role="status"></p>
+        </form>
+        <noscript><p class="auth-description bodycopy-small">Enable JavaScript to try the form.</p></noscript>
+        <p class="auth-switch bodycopy-small">New to TimeBank? <a href="../Register/index.html">Create an account</a></p>
+      </section>
+    </main>
+  </body>
+</html>

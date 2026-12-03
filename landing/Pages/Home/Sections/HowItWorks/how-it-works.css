@@ -1,0 +1,101 @@
+#how-it-works .section-header {
+  @apply grid-cols-1 gap-3;
+}
+
+.credit-rule {
+  padding: var(--space-3) var(--space-4);
+  @apply rounded-control bg-credit text-pretty;
+}
+
+.journey-steps {
+  --step-size: 3rem;
+  --journey-line-thickness: 4px;
+  @apply grid gap-grid;
+}
+
+.journey-step {
+  @apply relative grid;
+  grid-template-columns: var(--step-size) minmax(0, 1fr);
+  @apply items-start gap-3;
+}
+
+.journey-step:not(:last-child)::after {
+  @apply absolute;
+  inset-block-start: var(--step-size);
+  inset-block-end: calc(-1 * var(--grid-gap));
+  inset-inline-start: calc((var(--step-size) - var(--journey-line-thickness)) / 2);
+  inline-size: var(--journey-line-thickness);
+  border-radius: var(--journey-line-thickness);
+  background-color: color-mix(in srgb, var(--color-primary-action) 46%, var(--color-surface-soft));
+  content: '';
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .journey-steps[data-line-flow] .journey-step:not(:last-child)::after {
+    background-image: linear-gradient(var(--line-direction, to bottom), transparent, var(--color-primary-action) 26% 72%, var(--color-credit) 86%, transparent);
+    background-repeat: no-repeat;
+    background-size: var(--line-highlight-size, 100% 33.333%);
+    background-position: var(--line-highlight-start, 0 -50%);
+    animation: journey-line-flow 2s linear infinite;
+  }
+
+  .journey-steps[data-line-flow] .journey-step:nth-child(2)::after {
+    animation-delay: 900ms;
+  }
+}
+
+@keyframes journey-line-flow {
+  45%, 100% { background-position: var(--line-highlight-end, 0 150%); }
+}
+
+.step-number {
+  @apply relative;
+  z-index: 1;
+  @apply grid place-items-center;
+  inline-size: var(--step-size);
+  block-size: var(--step-size);
+  border: 1px solid var(--color-primary-action);
+  border-radius: 50%;
+  @apply bg-paper text-primary-action font-bold;
+}
+
+.journey-step p {
+  max-inline-size: 34ch;
+  @apply mt-1 text-text-muted text-pretty;
+}
+
+.journey-step h3 {
+  @apply pbs-2;
+}
+
+@media (min-width: 48rem) {
+  .journey-steps {
+    @apply grid-cols-3;
+    --line-direction: to right;
+    --line-highlight-size: 33.333% 100%;
+    --line-highlight-start: -50% 0;
+    --line-highlight-end: 150% 0;
+  }
+
+  .journey-step {
+    @apply grid-cols-1;
+  }
+
+  .journey-step:not(:last-child)::after {
+    inset-block: calc((var(--step-size) - var(--journey-line-thickness)) / 2) auto;
+    inset-inline: calc(var(--step-size) / 2) auto;
+    inline-size: calc(100% + var(--grid-gap));
+    block-size: var(--journey-line-thickness);
+  }
+
+  .journey-step h3 {
+    padding-block-start: 0;
+  }
+}
+#how-it-works {
+  --section-art-inset: calc(-1 * var(--section-overhang)) calc(-1 * var(--section-overhang)) auto auto;
+  --section-art-fill: radial-gradient(circle, transparent 49%, color-mix(in srgb, var(--color-credit) 55%, transparent) 49% 67%, transparent 67%);
+  --section-detail-inset: auto 12% 12% auto;
+  --section-detail-stroke: color-mix(in srgb, var(--color-primary-action) 32%, transparent);
+}
+

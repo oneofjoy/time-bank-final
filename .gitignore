@@ -1,0 +1,44 @@
+# Installed dependencies
+node_modules/
+/vendor/
+
+# Local configuration and credentials
+.env
+.env.*
+!/.env.example
+!/.env.production.example
+/auth.json
+
+# Generated application assets
+/public/build/
+/public/hot
+/public/landing/
+/public/robots.txt
+/public/sitemap.xml
+/public/storage
+
+# Test and browser output
+/.phpunit.cache/
+/.phpunit.result.cache
+/.playwright-cli/
+/playwright-report/
+/test-results/
+/output/playwright/
+
+# Local data and export files
+*.sqlite
+*.sqlite-*
+*.sql
+*.sql.gz
+*.log
+*.bak
+/backups/
+/.timebank-laravel-stage/
+/timebank-production/
+/landing page.zip
+
+# Editor and operating system files
+/.idea/
+/.vscode/
+.DS_Store
+Thumbs.db

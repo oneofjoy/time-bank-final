@@ -1,0 +1,182 @@
+.auth-page {
+  --auth-canvas-color: #c0cfdd;
+  --auth-border: color-mix(in srgb, var(--color-coral) 29%, var(--color-surface-warm));
+  --auth-error-color: #782f20;
+  @apply relative isolate grid text-text;
+  background-color: var(--auth-canvas-color);
+  grid-template-rows: auto 1fr;
+  min-block-size: 100svh;
+}
+
+.auth-backdrop {
+  @apply fixed inset-0 pointer-events-none;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse at 13% 12%, var(--color-surface-cool), transparent 48%),
+    radial-gradient(ellipse at 92% 76%, color-mix(in srgb, var(--color-coral) 46%, transparent), transparent 58%),
+    radial-gradient(ellipse at 8% 82%, color-mix(in srgb, var(--color-primary-action) 36%, transparent), transparent 62%),
+    var(--auth-canvas-color);
+}
+
+.auth-fluid:not([hidden]) {
+  @apply block size-full;
+  opacity: 0.86;
+}
+
+.auth-header {
+  @apply flex flex-wrap items-center justify-between gap-3;
+  padding-block-start: clamp(var(--space-4), 5svh, var(--space-8));
+}
+
+.auth-wordmark {
+  @apply rounded-control bg-paper;
+  border: 1px solid var(--color-border);
+}
+
+.auth-wordmark img {
+  inline-size: 3.5rem;
+}
+
+.auth-home {
+  @apply inline-flex items-center gap-2 text-text;
+  min-block-size: 2.75rem;
+}
+
+.auth-home:hover,
+.auth-switch a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.auth-content {
+  @apply grid place-items-center;
+  inline-size: min(calc(100% - 2 * var(--page-gutter)), 29rem);
+  margin-inline: auto;
+  padding-block: clamp(var(--space-6), 5svh, var(--space-12));
+}
+
+.auth-page--register .auth-content {
+  inline-size: min(calc(100% - 2 * var(--page-gutter)), 37rem);
+}
+
+.auth-panel {
+  @apply w-full min-w-0 rounded-card;
+  padding: clamp(var(--space-4), 5vw, var(--space-8));
+  background-color: color-mix(in srgb, var(--color-surface-warm) 46%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-paper) 72%, transparent);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 20px 48px rgb(23 50 73 / 0.13);
+}
+
+.auth-panel h1 {
+  font-size: clamp(1.75rem, 4.5vw, 2.25rem);
+}
+
+.auth-description,
+.auth-help,
+.auth-switch {
+  color: color-mix(in srgb, var(--color-text-muted) 56%, var(--color-text));
+}
+
+.auth-description {
+  @apply mt-2;
+}
+
+.auth-preview,
+.auth-feedback {
+  @apply mt-4 rounded-control px-3 py-2 text-text;
+  background-color: color-mix(in srgb, var(--color-credit) 38%, var(--color-surface-warm));
+}
+
+.auth-feedback--error {
+  background-color: color-mix(in srgb, var(--color-coral) 20%, var(--color-surface-warm));
+  color: var(--auth-error-color);
+}
+
+.auth-form {
+  @apply mt-5;
+}
+
+.auth-fields {
+  @apply m-0 grid min-w-0 gap-4 border-0 p-0;
+}
+
+.auth-field {
+  @apply grid min-w-0 content-start gap-1;
+}
+
+.auth-input {
+  @apply block w-full min-w-0 rounded-control bg-paper px-3 text-text;
+  min-block-size: 3.25rem;
+  border: 1px solid #9b8270;
+  font: inherit;
+}
+
+.auth-input[aria-invalid='true'] {
+  border-color: var(--auth-error-color);
+}
+
+.auth-input:focus-visible {
+  outline-offset: 2px;
+}
+
+.auth-password {
+  @apply relative;
+}
+
+.auth-password .auth-input {
+  padding-inline-end: 4rem;
+}
+
+.auth-password-toggle {
+  @apply absolute rounded-control cursor-pointer text-primary-action;
+  inset: var(--space-1) var(--space-1) auto auto;
+  inline-size: 3.5rem;
+  min-block-size: 2.75rem;
+}
+
+.auth-password-toggle:hover {
+  @apply bg-surface-warm;
+}
+
+.auth-submit {
+  @apply col-span-full mt-1 w-full gap-2 cursor-pointer;
+}
+
+.auth-error {
+  color: var(--auth-error-color);
+}
+
+.auth-status:not(:empty) {
+  @apply mt-3 text-text;
+}
+
+.auth-switch {
+  @apply mt-5 pt-4;
+  border-block-start: 1px solid var(--auth-border);
+}
+
+.auth-switch a {
+  @apply inline-flex min-h-11 items-center font-bold text-primary-action-hover;
+}
+
+@media (min-width: 40rem) {
+  .auth-page--register .auth-fields {
+    @apply grid-cols-2;
+  }
+
+  .auth-field--wide {
+    @apply col-span-full;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .auth-panel {
+    animation: auth-panel-in 240ms ease-out;
+  }
+}
+
+@keyframes auth-panel-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}

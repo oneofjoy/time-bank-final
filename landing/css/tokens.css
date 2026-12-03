@@ -1,0 +1,71 @@
+@theme static {
+  --color-text: #173249;
+  --color-text-muted: #496176;
+  --color-primary-action: #1b54b8;
+  --color-primary-action-hover: #17479c;
+  --color-background: #eef7fc;
+  --color-paper: #ffffff;
+  --color-white: #ffffff;
+  --color-surface-soft: #e4f0f8;
+  --color-surface-cool: #dcecf8;
+  --color-surface-warm: #fff6e4;
+  --color-credit: #ffd478;
+  --color-coral: #ec7958;
+  --color-border: #cbdde9;
+  --color-focus: #1b54b8;
+  --radius-control: 0.875rem;
+  --radius-card: 1.25rem;
+}
+
+@theme inline {
+  --spacing-grid: var(--grid-gap);
+  --spacing-split: var(--split-gap);
+  --spacing-group: var(--group-gap);
+  --spacing-card: var(--card-padding);
+}
+
+:root {
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+  --space-24: 6rem;
+  --space-28: 7rem;
+  --space-32: 8rem;
+
+  --layout-max-width: 77.5rem;
+  --page-gutter: clamp(1.25rem, 5vw, 1.5rem);
+  --section-padding: clamp(2rem, 5svh, 3rem);
+  --grid-gap: var(--space-6);
+  --split-gap: var(--grid-gap);
+  --group-gap: var(--space-8);
+  --card-padding: var(--space-6);
+  --navbar-inset: var(--space-3);
+  --navbar-height: 4.5rem;
+  --navbar-offset: calc(var(--navbar-inset) + var(--navbar-height));
+  --navbar-motion: 280ms cubic-bezier(0.2, 0, 0.2, 1);
+}
+
+@media (min-width: 40rem) {
+  :root {
+    --page-gutter: var(--space-8);
+    --grid-gap: var(--space-8);
+  }
+}
+
+@media (min-width: 64rem) {
+  :root {
+    --page-gutter: clamp(3rem, 4.5vw, 4rem);
+    --grid-gap: clamp(2rem, 3vw, 3rem);
+    --split-gap: clamp(3.5rem, 5vw, 5rem);
+    --group-gap: var(--space-12);
+    --card-padding: var(--space-8);
+    --navbar-inset: var(--space-4);
+    --navbar-height: 5.25rem;
+  }
+}

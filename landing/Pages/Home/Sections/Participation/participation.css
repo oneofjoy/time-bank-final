@@ -1,0 +1,64 @@
+.participation-section .section-copy {
+  @apply gap-3;
+}
+
+.participation-section .subheadline {
+  max-inline-size: 46ch;
+  @apply text-pretty;
+}
+
+.participation-panel {
+  @apply grid;
+  grid-template-areas: "copy" "visual" "action";
+  grid-template-rows: 1fr auto auto;
+  @apply gap-x-4 gap-y-3 p-card rounded-card;
+}
+
+.participation-copy { grid-area: copy; }
+
+.participation-copy p {
+  max-inline-size: 34ch;
+  @apply mt-2 text-text-muted text-pretty;
+}
+
+.participation-panel .illustration-frame {
+  grid-area: visual;
+  @apply aspect-2/1 self-center rounded-control bg-paper;
+}
+
+.participation-panel .text-link {
+  grid-area: action;
+  @apply justify-self-start;
+}
+
+@media (width < 40rem) {
+  .participation-panel {
+    grid-template-areas: "copy visual" "action action";
+    grid-template-columns: minmax(0, 1fr) clamp(5.5rem, 24vw, 6rem);
+    grid-template-rows: 1fr auto;
+    @apply gap-x-3 p-4;
+  }
+
+  .participation-panel .illustration-frame {
+    @apply aspect-6/5;
+  }
+}
+
+@media (min-width: 64rem) {
+  .participation-panel {
+    grid-template-areas: "copy visual" "action visual";
+    grid-template-columns: minmax(0, 6fr) minmax(0, 4fr);
+    grid-template-rows: 1fr auto;
+    @apply gap-x-6;
+  }
+
+  .participation-panel .illustration-frame {
+    @apply aspect-6/5;
+  }
+}
+.participation-section {
+  --section-art-inset: auto auto calc(-1 * var(--section-overhang)) calc(-1 * var(--section-overhang));
+  --section-art-fill: color-mix(in srgb, var(--color-credit) 43%, transparent);
+  --section-detail-stroke: color-mix(in srgb, var(--color-coral) 55%, transparent);
+}
+

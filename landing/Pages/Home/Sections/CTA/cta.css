@@ -1,0 +1,72 @@
+.cta-section {
+  --section-art-inset: calc(-1 * var(--section-overhang)) auto auto calc(-1 * var(--section-overhang));
+  --section-art-fill: radial-gradient(circle, transparent 48%, color-mix(in srgb, var(--color-primary-action) 18%, transparent) 48% 67%, transparent 67%);
+  --section-detail-inset: auto 8% 12% auto;
+  --section-detail-stroke: var(--color-coral);
+  --section-detail-radius: 24%;
+  --section-detail-angle: 18deg;
+}
+
+.cta-section .cta-copy {
+  @apply justify-items-center text-center gap-3;
+}
+
+.cta-section h2 {
+  max-inline-size: 20ch;
+  @apply text-balance;
+}
+
+.cta-section h2 span {
+  @apply text-primary-action;
+}
+
+.cta-section .subheadline {
+  max-inline-size: 39ch;
+  @apply text-balance;
+}
+
+.cta-actions {
+  @apply flex flex-wrap items-center justify-center gap-x-3 gap-y-2;
+  margin-block-start: var(--space-3);
+}
+
+.cta-actions .button {
+  padding-inline: var(--space-4);
+}
+
+.cta-actions .cta-primary {
+  @apply gap-2;
+}
+
+.cta-arrow {
+  @apply inline-block;
+}
+
+@media (width < 24rem) {
+  .cta-actions .button {
+    padding-inline: var(--space-3);
+    font-size: var(--type-size-bodycopy-small);
+  }
+
+  .cta-actions .cta-primary {
+    column-gap: var(--space-1);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cta-primary[data-entrance] .cta-arrow {
+    animation: cta-arrow-in 650ms 120ms ease-in-out;
+  }
+
+  .cta-primary .cta-arrow {
+    transition: translate 160ms ease-out;
+  }
+
+  .cta-primary:is(:hover, :focus-visible) .cta-arrow {
+    translate: 3px 0;
+  }
+}
+
+@keyframes cta-arrow-in {
+  55% { transform: translateX(5px); }
+}

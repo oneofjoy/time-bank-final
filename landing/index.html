@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Share a skill, earn Time Credits, and learn from other TimeBank members.">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="TimeBank | Community Skill Exchange">
+    <meta property="og:description" content="Share a skill, earn Time Credits, and learn from other TimeBank members.">
+    <meta name="twitter:card" content="summary_large_image">
+    <!-- published-seo -->
+    <title>TimeBank | Community Skill Exchange</title>
+    <link rel="icon" href="./Assets/Logo/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="./css/site.css">
+    <script src="./js/include.js" defer></script>
+    <script src="./Shared/Navbar/navbar.js" defer></script>
+    <script src="./Pages/Home/home.js" defer></script>
+    <script src="./Shared/Shader/webgl-background.js" defer></script>
+    <script src="./Pages/Home/Sections/Hero/hero-mesh.js" defer></script>
+    <script src="./Pages/Home/Sections/Explore/explore.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
+    <template data-include="./Shared/Navbar/navbar.html"></template>
+
+    <main id="main-content" tabindex="-1">
+      <noscript data-preview-only><p class="site-container bodycopy">Enable JavaScript to load the TimeBank homepage.</p></noscript>
+      <template data-include="./Pages/Home/Sections/Hero/hero.html"></template>
+      <template data-include="./Pages/Home/Sections/About/about.html"></template>
+      <template data-include="./Pages/Home/Sections/HowItWorks/how-it-works.html"></template>
+      <template data-include="./Pages/Home/Sections/Explore/explore.html"></template>
+      <template data-include="./Pages/Home/Sections/Participation/participation.html"></template>
+      <template data-include="./Pages/Home/Sections/Experience/experience.html"></template>
+      <template data-include="./Pages/Home/Sections/FAQ/faq.html"></template>
+      <template data-include="./Pages/Home/Sections/CTA/cta.html"></template>
+    </main>
+
+    <template data-include="./Shared/Footer/footer.html"></template>
+  </body>
+</html>

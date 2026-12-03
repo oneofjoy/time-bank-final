@@ -1,0 +1,164 @@
+.landing-section {
+  --section-overhang: clamp(8rem, 16vw, 15rem);
+  --section-blend-size: clamp(2.75rem, 11svh, 7rem);
+  @apply relative isolate grid items-center;
+  min-block-size: 100svh;
+  padding-block: calc(var(--navbar-offset) + var(--section-padding)) var(--section-padding);
+  overflow: clip;
+  background-image: linear-gradient(to top, var(--section-end-color), transparent var(--section-blend-size));
+}
+
+#hero,
+#how-it-works,
+#experience { --section-end-color: var(--color-paper); }
+#about { --section-end-color: var(--color-surface-soft); }
+#explore-preview,
+#faq { --section-end-color: var(--color-surface-warm); }
+#participate { --section-end-color: var(--color-surface-cool); }
+#get-started { --section-end-color: var(--color-background); }
+
+.section-art {
+  @apply absolute inset-0 pointer-events-none;
+  z-index: -1;
+  mask-image: linear-gradient(to bottom,
+    transparent, black var(--section-art-fade-start, var(--section-blend-size)),
+    black calc(100% - var(--section-blend-size)), transparent);
+}
+
+.section-art::before,
+.section-art::after {
+  position: absolute;
+  aspect-ratio: 1;
+  content: '';
+}
+
+.section-art::before {
+  inset: var(--section-art-inset, auto calc(-1 * var(--section-overhang)) calc(-1 * var(--section-overhang)) auto);
+  inline-size: clamp(16rem, 36vw, 34rem);
+  border-radius: var(--section-art-radius, 50%);
+  background: var(--section-art-fill, color-mix(in srgb, var(--color-primary-action) 12%, transparent));
+  transform: translateY(var(--section-parallax, 0px)) rotate(var(--section-art-angle, 0deg));
+}
+
+.section-art::after {
+  inset: var(--section-detail-inset, 14% 10% auto auto);
+  inline-size: clamp(2.5rem, 6vw, 5.5rem);
+  border: 2px solid var(--section-detail-stroke, color-mix(in srgb, var(--color-primary-action) 24%, transparent));
+  border-radius: var(--section-detail-radius, 50%);
+  transform: translateY(calc(var(--section-parallax, 0px) * -0.5)) rotate(var(--section-detail-angle, 0deg));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .landing-section[data-motif-motion] {
+    --section-motif-travel: clamp(0.5rem, 1.3vw, 1.125rem);
+  }
+
+  .landing-section[data-motif-motion] > .section-art::before {
+    animation: section-motif-drift 3.8s ease-in-out;
+  }
+
+  .landing-section[data-motif-motion] > .section-art::after {
+    animation: section-motif-turn 3.8s ease-in-out;
+  }
+}
+
+@keyframes section-motif-drift {
+  40% {
+    translate: var(--section-motif-travel) calc(var(--section-motif-travel) / 2);
+    rotate: calc(var(--section-art-angle, 0deg) / 2);
+  }
+
+  70% {
+    translate: calc(var(--section-motif-travel) / 2) calc(var(--section-motif-travel) / -3);
+  }
+}
+
+@keyframes section-motif-turn {
+  55% { translate: calc(var(--section-motif-travel) / -2) calc(var(--section-motif-travel) / -2); }
+  to { rotate: 90deg; }
+}
+
+.landing-section > .site-container {
+  transition: transform var(--navbar-motion);
+}
+
+/* Recenter the content without changing section heights or scroll positions. */
+.site-header[data-scroll-hidden]:not(:has(:focus-visible)) ~ main > .landing-section > .site-container {
+  transform: translateY(calc(var(--navbar-offset) / -2));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-section > .site-container {
+    transition: none;
+  }
+
+  .section-art {
+    --section-parallax: 0px;
+  }
+}
+
+.section-split {
+  @apply grid grid-cols-1 items-center gap-split;
+}
+
+.section-copy {
+  @apply grid justify-items-start gap-4;
+}
+
+.section-copy p {
+  @apply text-text-muted;
+}
+
+.section-header {
+  @apply grid justify-items-start items-end gap-6;
+}
+
+.action-with-status {
+  @apply grid justify-items-start gap-2;
+}
+
+.illustration-frame {
+  @apply relative overflow-hidden aspect-16/10 rounded-card bg-surface-soft;
+  border: 1px solid var(--color-border);
+}
+
+.illustration-frame > img {
+  @apply absolute inset-0 size-full object-cover;
+}
+
+.card-grid {
+  @apply grid gap-grid;
+}
+
+@media (width < 40rem) and (height < 42rem) {
+  .landing-section {
+    --section-padding: var(--space-4);
+    --split-gap: var(--space-4);
+    --grid-gap: var(--space-4);
+    --group-gap: var(--space-4);
+  }
+
+  .section-copy {
+    @apply gap-3;
+  }
+}
+
+@media (min-width: 40rem) {
+  .card-grid {
+    @apply grid-cols-2;
+  }
+
+  .section-header {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .section-header .action-with-status {
+    @apply justify-self-end;
+  }
+}
+
+@media (min-width: 64rem) {
+  .section-copy {
+    @apply gap-6;
+  }
+}

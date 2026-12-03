@@ -1,0 +1,34 @@
+.about-copy {
+  max-inline-size: 50ch;
+}
+
+.about-copy .subheadline {
+  @apply text-text font-semibold;
+  margin-block-start: calc(-1 * var(--space-1));
+  font-size: calc(var(--type-size-subheadline) + 1px);
+}
+
+.about-copy .bodycopy {
+  margin-block-start: var(--space-1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .about-section .illustration-frame[data-entrance] > img {
+    animation: about-illustration-enter 800ms ease-in-out;
+  }
+}
+
+@keyframes about-illustration-enter {
+  from, to { transform: scale(1); }
+  45% { transform: scale(1.05); }
+}
+
+.about-section {
+  --section-art-inset: calc(-1 * var(--section-overhang)) calc(-1 * var(--section-overhang)) auto auto;
+  --section-art-fill: color-mix(in srgb, var(--color-coral) 19%, transparent);
+  --section-detail-inset: auto auto 11% 12%;
+  --section-detail-stroke: color-mix(in srgb, var(--color-coral) 52%, transparent);
+  --section-detail-radius: 22%;
+  --section-detail-angle: -18deg;
+}
+

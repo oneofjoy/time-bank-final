@@ -1,0 +1,158 @@
+@import './tokens.css';
+
+/* Browser defaults used by the TimeBank layout. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+h1,
+h2,
+h3,
+p,
+ol,
+ul {
+  margin: 0;
+}
+
+ol,
+ul {
+  padding: 0;
+  @apply list-none;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+img {
+  @apply block;
+  max-inline-size: 100%;
+  block-size: auto;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  @apply bg-background text-text;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 4px;
+}
+
+main:focus-visible,
+.landing-section:focus-visible {
+  outline-offset: -3px;
+}
+
+.site-container {
+  inline-size: min(calc(100% - 2 * var(--page-gutter)), var(--layout-max-width));
+  max-inline-size: none;
+  margin-inline: auto;
+}
+
+.button {
+  @apply inline-flex items-center justify-center;
+  min-block-size: 3rem;
+  padding: var(--space-2) 1.25rem;
+  border: 1px solid transparent;
+  @apply rounded-control;
+  font-size: var(--type-size-bodycopy);
+  @apply font-bold;
+  line-height: 1.4;
+  @apply text-center;
+}
+
+.button--primary {
+  @apply bg-primary-action text-white;
+}
+
+.button--primary:hover,
+.button--primary[aria-current] {
+  @apply bg-primary-action-hover;
+}
+
+.button--primary[aria-current] {
+  @apply underline;
+  text-underline-offset: 0.2em;
+}
+
+.button--secondary {
+  border-color: var(--color-primary-action);
+  @apply text-primary-action;
+}
+
+.button--secondary:not(:disabled):hover {
+  @apply bg-surface-soft;
+}
+
+.button--secondary:disabled {
+  border-color: var(--color-border);
+  @apply text-text-muted;
+}
+
+.button--primary:disabled {
+  border-color: var(--color-border);
+  @apply bg-surface-soft text-text-muted;
+}
+
+.button:disabled {
+  @apply cursor-not-allowed;
+}
+
+.text-link {
+  @apply inline-flex items-center;
+  min-block-size: 2.75rem;
+  @apply text-primary-action font-bold underline;
+  text-underline-offset: 0.2em;
+}
+
+.text-link:hover {
+  @apply text-primary-action-hover;
+  text-decoration-thickness: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+.skip-link {
+  @apply fixed;
+  z-index: 20;
+  inset-block-start: var(--space-2);
+  inset-inline-start: var(--page-gutter);
+  padding: var(--space-2) var(--space-4);
+  @apply bg-paper text-primary-action font-bold;
+  transform: translateY(calc(-100% - var(--space-4)));
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+.wordmark {
+  @apply inline-flex items-center;
+  min-block-size: 2.75rem;
+}
+
+.wordmark img {
+  inline-size: clamp(8.5rem, 13vw, 10.5rem);
+  block-size: auto;
+}

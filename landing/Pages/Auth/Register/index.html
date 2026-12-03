@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Preview the TimeBank registration form.">
+    <title>Create Account | TimeBank</title>
+    <link rel="icon" href="../../../Assets/Logo/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../../../css/site.css">
+    <script src="../../../Shared/Shader/webgl-background.js" defer></script>
+    <script src="../auth-fluid.js" defer></script>
+    <script src="../auth.js" defer></script>
+  </head>
+  <body class="auth-page auth-page--register">
+    <a class="skip-link" href="#main-content">Skip to form</a>
+    <div aria-hidden="true" class="auth-backdrop">
+      <canvas class="auth-fluid" hidden></canvas>
+    </div>
+    <header class="site-container auth-header">
+      <a aria-label="TimeBank home" class="wordmark auth-wordmark" href="../../../index.html#hero">
+        <img alt="TimeBank" height="1254" src="../../../Assets/Logo/timebank-logomark.png" width="1254">
+      </a>
+      <a class="auth-home label" href="../../../index.html#hero"><span aria-hidden="true">←</span> Back to home</a>
+    </header>
+    <main class="auth-content" id="main-content" tabindex="-1">
+      <section aria-labelledby="auth-title" class="auth-panel">
+        <h1 class="headline-2" id="auth-title">Create your account</h1>
+        <p class="auth-description bodycopy-small">One TimeBank account to learn and teach.</p>
+        <p class="auth-preview bodycopy-small" id="auth-preview">Preview only. Use sample details to try the form.</p>
+        <form aria-describedby="auth-preview" class="auth-form" method="post" novalidate>
+          <fieldset class="auth-fields" disabled>
+            <div class="auth-field">
+              <label class="label" for="full-name">Full name</label>
+              <input aria-describedby="full-name-error" class="auth-input" id="full-name" type="text" name="full_name" autocomplete="name" maxlength="120" required>
+              <p class="auth-error bodycopy-small" hidden id="full-name-error"></p>
+            </div>
+            <div class="auth-field">
+              <label class="label" for="username">Username</label>
+              <input aria-describedby="username-help username-error" class="auth-input" id="username" type="text" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="30" pattern="[A-Za-z0-9_]{3,30}" required>
+              <p class="auth-help caption" id="username-help">3–30 letters, numbers, or underscores.</p>
+              <p class="auth-error bodycopy-small" hidden id="username-error"></p>
+            </div>
+            <div class="auth-field auth-field--wide">
+              <label class="label" for="email">Email address</label>
+              <input aria-describedby="email-error" class="auth-input" id="email" type="email" name="email" autocomplete="email" maxlength="190" required>
+              <p class="auth-error bodycopy-small" hidden id="email-error"></p>
+            </div>
+            <div class="auth-field">
+              <label class="label" for="password">Password</label>
+              <div class="auth-password">
+                <input aria-describedby="password-help password-error" class="auth-input" id="password" type="password" name="password" autocomplete="new-password" minlength="8" required>
+                <button aria-controls="password" aria-label="Show password" class="auth-password-toggle label" data-password-toggle type="button">Show</button>
+              </div>
+              <p class="auth-help caption" id="password-help">Use at least 8 characters.</p>
+              <p class="auth-error bodycopy-small" hidden id="password-error"></p>
+            </div>
+            <div class="auth-field">
+              <label class="label" for="confirm-password">Confirm password</label>
+              <div class="auth-password">
+                <input aria-describedby="confirm-password-error" class="auth-input" id="confirm-password" type="password" name="confirm_password" autocomplete="new-password" required>
+                <button aria-controls="confirm-password" aria-label="Show confirmation password" class="auth-password-toggle label" data-password-toggle type="button">Show</button>
+              </div>
+              <p class="auth-error bodycopy-small" hidden id="confirm-password-error"></p>
+            </div>
+            <button class="button button--primary auth-submit" type="submit">Create Account <span aria-hidden="true">→</span></button>
+          </fieldset>
+          <p aria-live="polite" class="auth-status bodycopy-small" role="status"></p>
+        </form>
+        <noscript><p class="auth-description bodycopy-small">Enable JavaScript to try the form.</p></noscript>
+        <p class="auth-switch bodycopy-small">Already have an account? <a href="../Login/index.html">Log in</a></p>
+      </section>
+    </main>
+  </body>
+</html>

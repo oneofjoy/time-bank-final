@@ -1,0 +1,226 @@
+.explore-section .action-with-status,
+.skill-card-copy p {
+  @apply text-text-muted;
+}
+
+.explore-section .section-copy > .subheadline {
+  margin-block-start: calc(-1 * var(--space-1));
+}
+
+#explore-heading {
+  @apply relative;
+}
+
+#explore-heading::after {
+  @apply absolute rounded-full bg-coral;
+  inset-block-start: calc(100% + 3px);
+  inset-inline-start: 0;
+  inline-size: 2.5rem;
+  block-size: 3px;
+  content: '';
+}
+
+.skill-card {
+  @apply relative overflow-hidden;
+  border: 1px solid var(--color-border);
+  @apply rounded-card bg-background;
+}
+
+.skill-card .illustration-frame {
+  border: 0;
+  border-block-end: 1px solid var(--color-border);
+  border-radius: 0;
+}
+
+.skill-card-trigger {
+  @apply flex w-full items-baseline justify-between gap-2 cursor-pointer text-left;
+}
+
+.skill-card-trigger::after {
+  @apply absolute inset-0;
+  content: '';
+}
+
+.skill-card-arrow {
+  @apply shrink-0 text-primary-action;
+}
+
+.skill-card:has(.skill-card-trigger:focus-visible) {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 4px;
+}
+
+.skill-card-trigger:focus-visible {
+  outline: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #explore-heading[data-entrance]::after {
+    transform-origin: left center;
+    animation: explore-heading-accent 520ms ease-out;
+  }
+
+  .skill-card .illustration-frame[data-entrance] > img {
+    animation: explore-picture-settle 820ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @media (min-width: 40rem) {
+    .skill-card + .skill-card .illustration-frame[data-entrance] > img {
+      animation-delay: 90ms;
+      animation-fill-mode: backwards;
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .skill-card {
+      transition: border-color 180ms ease, box-shadow 180ms ease;
+    }
+
+    .skill-card:hover,
+    .skill-card:has(.skill-card-trigger:focus-visible) {
+      border-color: color-mix(in srgb, var(--color-primary-action) 45%, var(--color-border));
+      box-shadow: 0 8px 24px color-mix(in srgb, var(--color-text) 10%, transparent);
+    }
+
+    .skill-card .illustration-frame > img {
+      transition: scale 240ms ease-out;
+    }
+
+    .skill-card:hover .illustration-frame > img,
+    .skill-card:has(.skill-card-trigger:focus-visible) .illustration-frame > img {
+      scale: 1.04;
+    }
+  }
+}
+
+@keyframes explore-heading-accent {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@keyframes explore-picture-settle {
+  from { transform: scale(1.075); }
+  to { transform: scale(1); }
+}
+
+.skill-card-copy {
+  @apply grid gap-2 p-card;
+}
+
+.explore-section .skill-card-copy > .eyebrow {
+  font-size: calc(var(--type-size-eyebrow) + 1.5px);
+}
+
+.explore-section .skill-card-copy > .eyebrow + .headline-3 {
+  margin-block-start: calc(-0.7 * var(--space-1));
+}
+
+.explore-section .skill-card-copy > .headline-3 + .bodycopy-small {
+  margin-block-start: 2.5px;
+}
+
+html:has(.skill-dialog) {
+  scrollbar-gutter: stable;
+}
+
+html:has(.skill-dialog[open]) {
+  overflow: hidden;
+}
+
+.skill-dialog {
+  @apply fixed inset-0 m-auto rounded-card bg-paper p-0 text-text;
+  inline-size: min(32rem, calc(100% - 2rem));
+  max-block-size: calc(100dvh - 2rem);
+  overscroll-behavior: contain;
+  border: 1px solid var(--color-border);
+  box-shadow: 0 16px 52px color-mix(in srgb, var(--color-text) 25%, transparent);
+}
+
+.skill-dialog::backdrop {
+  background: color-mix(in srgb, var(--color-text) 55%, transparent);
+}
+
+.skill-dialog-content {
+  @apply grid gap-3;
+  padding: clamp(var(--space-4), 5vw, var(--space-8));
+}
+
+.skill-dialog-header {
+  @apply flex items-center justify-between gap-3 text-text-muted;
+}
+
+.skill-dialog-close {
+  @apply grid place-items-center rounded-control bg-background text-text cursor-pointer;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.skill-dialog-close:hover {
+  @apply bg-surface-soft;
+}
+
+#skill-dialog-summary {
+  @apply text-text-muted;
+}
+
+.skill-dialog-meta {
+  @apply m-0 mt-2 grid grid-cols-2 gap-3;
+}
+
+.skill-dialog-meta > div {
+  @apply grid content-start gap-1 rounded-control bg-background px-3 py-2;
+}
+
+.skill-dialog-meta > div:last-child {
+  @apply bg-surface-warm;
+}
+
+.skill-dialog-meta dd {
+  @apply m-0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .skill-dialog[open] {
+    animation: skill-dialog-in 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+@keyframes skill-dialog-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (width < 40rem) {
+  .skill-card {
+    @apply grid;
+    grid-template-columns: minmax(6rem, 1fr) minmax(0, 2fr);
+  }
+
+  .skill-card .illustration-frame {
+    aspect-ratio: auto;
+    border-block-end: 0;
+    border-inline-end: 1px solid var(--color-border);
+  }
+
+  .skill-card-copy {
+    @apply p-4;
+  }
+}
+
+@media (min-width: 40rem) {
+  .skill-card .illustration-frame {
+    inline-size: 100%;
+    max-block-size: min(18rem, 33svh);
+  }
+}
+.explore-section {
+  --section-art-inset: calc(-1 * var(--section-overhang)) calc(-1 * var(--section-overhang)) auto auto;
+  --section-art-radius: 26%;
+  --section-art-angle: 22deg;
+  --section-detail-inset: auto 12% 9% auto;
+  --section-detail-radius: 24%;
+  --section-detail-angle: -18deg;
+}
+

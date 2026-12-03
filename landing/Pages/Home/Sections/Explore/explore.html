@@ -1,0 +1,71 @@
+<section aria-labelledby="explore-heading" class="landing-section explore-section bg-paper" id="explore-preview" tabindex="-1">
+  <div aria-hidden="true" class="section-art"></div>
+  <div class="site-container">
+    <div class="section-header">
+      <div class="section-copy">
+        <h2 id="explore-heading" class="headline-2">Explore Skills</h2>
+        <p class="subheadline">These sample sessions show the kinds of skills members can share.</p>
+      </div>
+      <div class="action-with-status">
+        <button aria-describedby="catalog-status" class="button button--secondary disabled:border-text-muted disabled:bg-surface-soft" disabled type="button">
+          Explore All Skills
+        </button>
+        <p id="catalog-status" class="bodycopy-small">Full catalog unavailable.</p>
+      </div>
+    </div>
+
+    <ul class="mt-group card-grid" role="list">
+      <li class="skill-card" data-skill-summary="Learn how to structure a web page with HTML and style it with CSS. Practice both by building a simple page from scratch.">
+        <div aria-hidden="true" class="illustration-frame">
+          <img alt="" src="./Assets/Images/Illustrations/programming.jpg" loading="lazy" decoding="async">
+        </div>
+        <div class="skill-card-copy">
+          <p class="eyebrow">Programming</p>
+          <h3 class="headline-3">
+            <button aria-controls="skill-dialog" aria-haspopup="dialog" class="skill-card-trigger" type="button">
+              <span>Web Development Basics</span><span aria-hidden="true" class="skill-card-arrow">→</span>
+            </button>
+          </h3>
+          <p class="bodycopy-small"><span class="skill-duration">60 minutes</span> <span aria-hidden="true">·</span> <span data-credit-minutes="60">1 Time Credit</span></p>
+        </div>
+      </li>
+      <li class="skill-card" data-skill-summary="Practice introducing yourself, asking simple questions, and using common English phrases. Try them out in short, everyday conversations.">
+        <div aria-hidden="true" class="illustration-frame">
+          <img alt="" src="./Assets/Images/Illustrations/languages.jpg" loading="lazy" decoding="async">
+        </div>
+        <div class="skill-card-copy">
+          <p class="eyebrow">Languages</p>
+          <h3 class="headline-3">
+            <button aria-controls="skill-dialog" aria-haspopup="dialog" class="skill-card-trigger" type="button">
+              <span>Everyday English</span><span aria-hidden="true" class="skill-card-arrow">→</span>
+            </button>
+          </h3>
+          <p class="bodycopy-small"><span class="skill-duration">30 minutes</span> <span aria-hidden="true">·</span> <span data-credit-minutes="30">0.5 Time Credits</span></p>
+        </div>
+      </li>
+    </ul>
+  </div>
+
+  <dialog aria-describedby="skill-dialog-summary" aria-labelledby="skill-dialog-title" class="skill-dialog" id="skill-dialog">
+    <div class="skill-dialog-content">
+      <div class="skill-dialog-header">
+        <p class="eyebrow" id="skill-dialog-category"></p>
+        <form method="dialog">
+          <button aria-label="Close class details" autofocus class="skill-dialog-close" type="submit">×</button>
+        </form>
+      </div>
+      <h2 class="headline-3" id="skill-dialog-title"></h2>
+      <p class="bodycopy" id="skill-dialog-summary"></p>
+      <dl class="skill-dialog-meta">
+        <div>
+          <dt class="caption">Duration</dt>
+          <dd class="label" id="skill-dialog-duration"></dd>
+        </div>
+        <div>
+          <dt class="caption">Cost</dt>
+          <dd class="label" id="skill-dialog-cost"></dd>
+        </div>
+      </dl>
+    </div>
+  </dialog>
+</section>

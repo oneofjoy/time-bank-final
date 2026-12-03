@@ -1,0 +1,43 @@
+#experience .section-copy {
+  @apply gap-3;
+}
+
+#experience .subheadline {
+  max-inline-size: 38ch;
+  @apply text-pretty;
+}
+
+.experience-features {
+  @apply grid gap-3 mt-1;
+  inline-size: 100%;
+}
+
+.experience-features li {
+  @apply pbs-3;
+  border-block-start: 1px solid var(--color-border);
+}
+
+.experience-features p {
+  max-inline-size: 40ch;
+  @apply mt-1 text-text-muted text-pretty;
+}
+
+.dashboard-preview {
+  @apply aspect-7/5;
+  inline-size: 100%;
+  min-block-size: 14rem;
+}
+
+@media (width < 40rem) {
+  .dashboard-preview {
+    min-block-size: 10rem;
+    max-block-size: 10.5rem;
+  }
+}
+#experience {
+  --section-art-fill: radial-gradient(circle, transparent 50%, color-mix(in srgb, var(--color-primary-action) 18%, transparent) 50% 67%, transparent 67%);
+  --section-detail-inset: 12% auto auto 9%;
+  --section-detail-radius: 24%;
+  --section-detail-angle: 18deg;
+}
+

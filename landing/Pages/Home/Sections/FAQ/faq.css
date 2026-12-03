@@ -1,0 +1,101 @@
+.faq-section .faq-layout {
+  max-inline-size: 46rem;
+}
+
+.faq-layout > h2 {
+  @apply text-balance;
+}
+
+.faq-accordion {
+  margin-block-start: min(var(--group-gap), var(--space-8));
+  border-block-start: 1px solid var(--color-border);
+}
+
+.faq-item {
+  border-block-end: 1px solid var(--color-border);
+}
+
+.faq-item summary {
+  @apply flex items-center justify-between gap-4;
+  min-block-size: 3.5rem;
+  @apply py-3 cursor-pointer;
+  @apply list-none;
+}
+
+.faq-item summary::-webkit-details-marker {
+  @apply hidden;
+}
+
+.faq-item summary:is(:hover, :focus-visible),
+.faq-item[open] > summary {
+  @apply text-primary-action;
+}
+
+.faq-item p {
+  max-inline-size: min(52ch, calc(100% - var(--space-12)));
+  padding-block-end: var(--space-4);
+  @apply text-text-muted text-pretty;
+}
+
+.faq-indicator {
+  @apply relative grid;
+  flex: 0 0 var(--space-6);
+  @apply aspect-square place-items-center text-primary-action;
+}
+
+.faq-indicator::before,
+.faq-indicator::after {
+  @apply absolute;
+  inline-size: var(--space-4);
+  block-size: 2px;
+  background: currentColor;
+  content: '';
+}
+
+.faq-indicator::after {
+  transform: rotate(90deg);
+}
+
+.faq-item[open] .faq-indicator::after {
+  transform: rotate(0deg);
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .faq-item summary {
+    transition: color 150ms ease-out;
+  }
+
+  .faq-indicator::after {
+    transition: transform 200ms ease-out, opacity 200ms ease-out;
+  }
+
+  @supports selector(details::details-content) and (interpolate-size: allow-keywords) {
+    .faq-item::details-content {
+      interpolate-size: allow-keywords;
+      contain: layout;
+      overflow: clip;
+      block-size: 0;
+      opacity: 0;
+      transition: block-size 240ms ease-in-out, opacity 200ms ease-out,
+        content-visibility 240ms allow-discrete, display 240ms allow-discrete;
+    }
+
+    .faq-item[open]::details-content {
+      block-size: auto;
+      opacity: 1;
+    }
+  }
+}
+
+@media (min-width: 40rem) {
+  .faq-item summary {
+    min-block-size: var(--space-16);
+  }
+}
+.faq-section {
+  --section-art-inset: auto auto calc(-1 * var(--section-overhang)) calc(-1 * var(--section-overhang));
+  --section-art-fill: var(--color-surface-soft);
+  --section-detail-inset: 16% 11% auto auto;
+}
+

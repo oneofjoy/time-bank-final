@@ -1,0 +1,58 @@
+.hero-copy h1 {
+  margin-block-start: calc(-1 * var(--space-2));
+  @apply text-balance;
+}
+
+.hero-copy .subheadline {
+  margin-block-start: var(--space-1);
+}
+
+.hero-artwork {
+  padding: clamp(var(--space-3), 2vw, var(--space-6));
+  @apply rounded-card bg-text;
+}
+
+.hero-artwork .illustration-frame {
+  @apply aspect-4/3;
+  border: 0;
+  @apply rounded-control;
+}
+
+.section-actions {
+  @apply flex flex-wrap gap-3 mt-2;
+}
+
+@media (max-width: 39.999rem) {
+  .section-actions > * {
+    flex: 1 1 auto;
+  }
+}
+
+@media (width < 48rem) {
+  .hero-artwork .illustration-frame {
+    inline-size: 100%;
+    max-block-size: 34svh;
+  }
+}
+
+.hero-section {
+  --hero-mesh-opacity: 0.33;
+  --section-art-fade-start: 0px;
+  @apply bg-background;
+  --section-art-fill: radial-gradient(circle, transparent 53%, color-mix(in srgb, var(--color-primary-action) 19%, transparent) 53% 67%, transparent 67%);
+  --section-detail-inset: auto auto 12% 9%;
+  --section-detail-stroke: color-mix(in srgb, var(--color-primary-action) 32%, transparent);
+}
+
+.hero-section .section-art:has(.hero-mesh[hidden]) {
+  background:
+    radial-gradient(ellipse at 88% 20%, color-mix(in srgb, var(--color-credit) 19%, transparent), transparent 60%),
+    radial-gradient(ellipse at 12% 78%, color-mix(in srgb, var(--color-primary-action) 10%, transparent), transparent 64%);
+}
+
+.hero-mesh {
+  @apply absolute inset-0 size-full pointer-events-none;
+  z-index: -2;
+  opacity: var(--hero-mesh-opacity);
+}
+

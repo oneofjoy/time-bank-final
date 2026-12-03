@@ -1,0 +1,9 @@
+# Public landing SEO
+
+The canonical public page is `/landing/index.html`. The root makes a permanent redirect to it. The build expands the eight existing section files into HTML while the source preview keeps its separate fragments. Crawlers and visitors can read the headings, copy, and links without JavaScript. The landing has one H1, semantic section headings, a title, a description, favicon, viewport metadata, Open Graph and Twitter cards. Illustrations that carry information have purposeful alternative text, and decorative card art is skipped by assistive technology. The hero image has high fetch priority and lower illustrations load lazily.
+
+Set `TIMEBANK_SITE_ORIGIN` to the confirmed HTTPS origin before running the root production build. The publisher writes the canonical URL, sharing image and image alt metadata, a sitemap with the single public page, and a sitemap pointer in `robots.txt`. With the variable missing, the preview builds an empty sitemap and omits absolute canonical and sharing URLs. The production staging command requires a canonical URL. See [production build and staging](DEPLOYMENT.md).
+
+Laravel sends `X-Robots-Tag: noindex, nofollow` and `Cache-Control: no-store, private` for auth, member, admin, and private session pages. Guest redirects and member authorization still govern access. The crawler file excludes the storage prefix; private routes remain crawlable enough to see the noindex response while their contents require authorization.
+
+Phase 8 verified the configured production variant with a temporary example origin, restored local publication, and checked that the landing contains the full HTML. Phase 10 should verify the final hostname, HTTPS redirects, social preview, robots file and sitemap in place. No speculative domain or structured claims are represented in the local build.

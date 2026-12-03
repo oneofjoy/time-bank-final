@@ -1,0 +1,108 @@
+@media (prefers-reduced-motion: no-preference) {
+  [data-workspace] {
+    --workspace-ease: cubic-bezier(.22, 1, .36, 1);
+  }
+
+  [data-workspace] :is(.ws-welcome, .ws-page-header) h1 {
+    animation: workspace-title 720ms var(--workspace-ease) backwards;
+  }
+
+  [data-workspace] :is(.ws-welcome-copy, .ws-page-header > div) > p {
+    animation: workspace-rise 500ms var(--workspace-ease) 70ms backwards;
+  }
+
+  [data-workspace] :is(.ws-welcome-actions, .ws-welcome-image, .ws-page-actions) {
+    animation: workspace-rise 560ms var(--workspace-ease) 125ms backwards;
+  }
+
+  .ws-content > :nth-child(3) { --workspace-block-delay: 55ms; }
+  .ws-content > :nth-child(4) { --workspace-block-delay: 110ms; }
+  .ws-content > :nth-child(5) { --workspace-block-delay: 165ms; }
+  .ws-content > :nth-child(n+6) { --workspace-block-delay: 220ms; }
+
+  .ws-content > .ws-card,
+  .ws-content :is(.ws-module-grid, .ws-stats-grid, .ws-catalog-grid, .ws-admin-metrics) > *,
+  .ws-content :is(.ws-section-heading, section > .ws-empty) {
+    animation: workspace-card-in 680ms var(--workspace-ease)
+      calc(150ms + var(--workspace-block-delay, 0ms) + var(--workspace-item-delay, 0ms)) backwards;
+  }
+
+  .ws-content :is(.ws-module-grid, .ws-stats-grid, .ws-catalog-grid, .ws-admin-metrics) {
+    > :nth-child(2) { --workspace-item-delay: 45ms; }
+    > :nth-child(3) { --workspace-item-delay: 90ms; }
+    > :nth-child(4) { --workspace-item-delay: 135ms; }
+    > :nth-child(n+5) { --workspace-item-delay: 180ms; }
+  }
+
+  [data-workspace] :is(.ws-welcome-actions, .ws-page-actions, .ws-card, .ws-stat, .ws-section-heading):focus-within {
+    animation: none;
+  }
+
+  .ws-content :is(.ws-stat, .ws-catalog-card) {
+    transition: transform 240ms var(--workspace-ease), box-shadow 240ms var(--workspace-ease);
+  }
+
+  [data-workspace] :is(.ws-button, .ws-icon-button, .ws-activity-views button, .ws-activity-highlights button) {
+    transition: transform 160ms var(--workspace-ease), background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .ws-content :is(.ws-stat, .ws-catalog-card):hover {
+      transform: translateY(-3px);
+      box-shadow: 0 .5rem 1.5rem -.9rem color-mix(in srgb, var(--color-text) 35%, transparent);
+    }
+
+    [data-workspace] :is(.ws-button, .ws-icon-button, .ws-activity-views button, .ws-activity-highlights button):hover:not(:disabled) {
+      transform: translateY(-2px);
+    }
+  }
+
+  [data-workspace] :is(.ws-button, .ws-icon-button, .ws-activity-views button, .ws-activity-highlights button):active:not(:disabled) {
+    transform: translateY(1px) scale(.98);
+  }
+
+  [data-workspace] .ws-dropdown[open] .ws-dropdown-panel {
+    animation: workspace-pop 180ms var(--workspace-ease);
+  }
+
+  [data-workspace] .ws-modal[open] { animation: workspace-card-in 230ms var(--workspace-ease); }
+  [data-workspace] .ws-drawer[open] { animation: workspace-slide-in 220ms var(--workspace-ease); }
+  [data-workspace] :is(.ws-modal, .ws-drawer)[open]::backdrop { animation: workspace-fade 170ms ease-out; }
+
+  [data-workspace-count] { position: relative; color: transparent !important; }
+  .ws-count-preview { position: absolute; inset: 0 auto auto 0; pointer-events: none; white-space: nowrap; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ws-count-preview { display: none; }
+}
+
+@keyframes workspace-title {
+  from { opacity: 0; transform: translateY(12px); clip-path: inset(0 0 100%); }
+  to { opacity: 1; transform: none; clip-path: inset(0); }
+}
+
+@keyframes workspace-rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes workspace-card-in {
+  from { opacity: 0; transform: translateY(16px) scale(.99); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes workspace-pop {
+  from { opacity: 0; transform: translateY(-4px) scale(.98); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes workspace-slide-in {
+  from { transform: translateX(-100%); }
+  to { transform: none; }
+}
+
+@keyframes workspace-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}

@@ -1,0 +1,195 @@
+.ws-learning-activity {
+  --activity-level-0: var(--color-surface-soft);
+  --activity-level-1: color-mix(in srgb, var(--color-primary-action) 37%, var(--color-paper));
+  --activity-level-2: color-mix(in srgb, var(--color-primary-action) 68%, var(--color-paper));
+  --activity-level-3: var(--color-primary-action);
+  --activity-level-4: var(--color-text);
+  --activity-gap: .1875rem;
+  min-inline-size: 0;
+}
+
+.ws-activity-views {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .25rem;
+  padding: .25rem;
+  background: var(--color-surface-soft);
+  border-radius: var(--ws-control-radius);
+}
+
+.ws-activity-views[hidden], .ws-activity-inspect[hidden] { display: none; }
+.ws-activity-views button {
+  min-block-size: 2.75rem;
+  padding-inline: .75rem;
+  border-radius: calc(var(--ws-control-radius) - .125rem);
+  font-size: .8125rem;
+  font-weight: 700;
+}
+
+.ws-activity-views button:hover { color: var(--color-primary-action); }
+.ws-activity-views button[aria-pressed="true"] {
+  color: var(--color-primary-action);
+  background: var(--color-paper);
+}
+
+.ws-activity-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem clamp(.75rem, 3vw, 2.5rem);
+  margin-block: 0 1rem;
+}
+
+.ws-activity-stats div { flex: 1 1 7rem; }
+.ws-activity-stats dt, .ws-activity-key, .ws-activity-inspect {
+  color: var(--color-text-muted);
+  font-size: .8125rem;
+}
+
+.ws-activity-stats dd {
+  color: var(--color-text);
+  font: 800 clamp(1.375rem, 3vw, 1.875rem)/1.25 var(--ws-heading);
+  font-variant-numeric: tabular-nums;
+}
+
+.ws-activity-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--ws-control-radius);
+  background: var(--color-background);
+}
+
+.ws-activity-calendar {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr);
+  gap: .375rem .25rem;
+  min-inline-size: 49rem;
+  padding: .875rem .75rem;
+}
+
+.ws-activity-calendar[hidden], .ws-activity-stage[hidden], .ws-activity-navigation[hidden],
+.ws-activity-tooltip[hidden], .ws-activity-navigation [hidden], .ws-activity-highlights[hidden] { display: none; }
+
+.ws-activity-months, .ws-activity-scene {
+  grid-column: 2;
+  display: grid;
+  grid-template-columns: repeat(var(--activity-weeks), minmax(0, 1fr));
+  gap: var(--activity-gap);
+}
+
+.ws-activity-months, .ws-activity-weekdays {
+  color: var(--color-text-muted);
+  font-size: .6875rem;
+}
+
+.ws-activity-months { grid-row: 1; }
+.ws-activity-months span { white-space: nowrap; }
+.ws-activity-weekdays {
+  grid-area: 2 / 1;
+  display: grid;
+  grid-template-rows: repeat(7, minmax(0, 1fr));
+  gap: var(--activity-gap);
+  line-height: 1;
+}
+
+.ws-activity-weekdays span:nth-child(2) { grid-row: 3; }
+.ws-activity-weekdays span:nth-child(3) { grid-row: 5; }
+.ws-activity-scene {
+  grid-row: 2;
+}
+
+.ws-activity-week {
+  display: grid;
+  grid-auto-rows: min-content;
+  gap: var(--activity-gap);
+}
+
+.ws-activity-week > * { aspect-ratio: 1; min-inline-size: 0; }
+.ws-learning-activity [data-activity-level="0"] { --activity-color: var(--activity-level-0); }
+.ws-learning-activity [data-activity-level="1"] { --activity-color: var(--activity-level-1); }
+.ws-learning-activity [data-activity-level="2"] { --activity-color: var(--activity-level-2); }
+.ws-learning-activity [data-activity-level="3"] { --activity-color: var(--activity-level-3); }
+.ws-learning-activity [data-activity-level="4"] { --activity-color: var(--activity-level-4); }
+.ws-activity-day {
+  background: var(--activity-color);
+  border-radius: .1875rem;
+}
+
+.ws-activity-stage {
+  position: relative;
+  overflow: hidden;
+}
+
+.ws-activity-stage canvas {
+  position: absolute;
+  inset: 0 auto auto 0;
+  display: block;
+  inline-size: 100%;
+  touch-action: pan-y;
+}
+
+.ws-activity-stage:focus-within { box-shadow: inset 0 0 0 2px var(--color-focus); }
+.ws-learning-activity[data-view="skyline"] canvas { cursor: grab; }
+.ws-learning-activity[data-view="skyline"] canvas[data-dragging] { cursor: grabbing; }
+.ws-learning-activity[data-view="calendar"] canvas[data-over-date] { cursor: pointer; }
+
+.ws-activity-tooltip {
+  position: absolute;
+  z-index: 1;
+  max-inline-size: calc(100% - 1rem);
+  padding: .375rem .625rem;
+  border-radius: .375rem;
+  background: var(--color-text);
+  color: var(--color-white);
+  font-size: .75rem;
+  pointer-events: none;
+}
+
+.ws-activity-navigation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .125rem .75rem;
+  margin-block-start: .375rem;
+  color: var(--color-text-muted);
+  font-size: .8125rem;
+}
+
+.ws-activity-navigation button { min-block-size: 2.75rem; }
+
+.ws-activity-highlights { display: flex; flex-wrap: wrap; gap: .375rem; margin-block-start: .875rem; }
+.ws-activity-highlights button {
+  min-block-size: 2.75rem;
+  padding: .375rem .75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 100vw;
+  background: var(--color-background);
+  color: var(--color-text);
+  font-size: .8125rem;
+}
+
+.ws-activity-highlights button strong { margin-inline-start: .25rem; }
+.ws-activity-highlights button:not(:disabled):hover { border-color: var(--color-primary-action); }
+.ws-activity-highlights button[aria-pressed="true"] { background: var(--color-surface-warm); border-color: var(--color-credit); }
+.ws-activity-highlights button:disabled { color: var(--color-text-muted); }
+
+.ws-activity-key, .ws-activity-key ul, .ws-activity-key li, .ws-activity-inspect {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .375rem .75rem;
+}
+
+.ws-activity-key { justify-content: space-between; margin-block-start: .625rem; }
+.ws-activity-key li { gap: .25rem; }
+.ws-activity-key li span { inline-size: .6875rem; block-size: .6875rem; border-radius: .125rem; background: var(--activity-color); }
+.ws-activity-inspect { margin-block-start: .875rem; padding-block-start: .875rem; border-block-start: 1px solid var(--color-border); }
+.ws-activity-inspect input {
+  min-block-size: 2.75rem;
+  padding-inline: .625rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--ws-control-radius);
+  color: var(--color-text);
+}
+
+.ws-activity-inspect output { color: var(--color-text); font-weight: 700; }
+

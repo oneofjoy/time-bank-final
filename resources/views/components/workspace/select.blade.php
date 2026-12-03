@@ -1,0 +1,15 @@
+@props(['id', 'label', 'errorBag' => 'default'])
+@php
+    $name = $attributes->get('name', $id);
+    $invalid = $errors->getBag($errorBag)->has($name);
+    $describedBy = trim(($attributes->get('aria-describedby') ?? '').($invalid ? ' '.$id.'-error' : ''));
+    $control = $attributes->except('aria-describedby')->merge([
+        'aria-invalid' => $invalid ? 'true' : null,
+        'aria-describedby' => $describedBy ?: null,
+    ]);
+@endphp
+<div class="ws-field">
+    <label for="{{ $id }}">{{ $label }}</label>
+    <select id="{{ $id }}" {{ $control }}>{{ $slot }}</select>
+    <x-workspace.field-error :name="$name" :id="$id" :bag="$errorBag" />
+</div>
