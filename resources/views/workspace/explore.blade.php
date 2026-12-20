@@ -19,12 +19,9 @@
                         <option value="{{ $level->value }}" @selected(($filters['level'] ?? null) === $level->value)>{{ ucfirst($level->value) }}</option>
                     @endforeach
                 </x-workspace.select>
-                <x-workspace.select id="skill-duration" name="duration" label="Duration">
-                    <option value="">Any duration</option>
-                    @foreach (config('timebank.session_durations') as $duration)
-                        <option value="{{ $duration }}" @selected((string) ($filters['duration'] ?? '') === (string) $duration)>{{ $duration }} minutes</option>
-                    @endforeach
-                </x-workspace.select>
+                <x-workspace.field id="skill-duration" name="duration" label="Duration (minutes)" type="number"
+                    :value="$filters['duration'] ?? ''" step="1" placeholder="Any duration"
+                    :min="config('timebank.min_session_minutes')" :max="config('timebank.max_session_minutes')" />
                 <x-workspace.select id="skill-sort" name="sort" label="Sort by">
                     <option value="recent" @selected(($filters['sort'] ?? 'recent') === 'recent')>Recently added</option>
                     <option value="title" @selected(($filters['sort'] ?? 'recent') === 'title')>Skill title</option>

@@ -2,6 +2,10 @@
     $session = $booking->learningSession;
     $status = $booking->status;
     $meeting = $status->allowsMeeting() ? $session?->meetingLink() : null;
+    $billedMinutes = $booking->billedMinutes();
+    $returnedMinutes = $billedMinutes === null ? null : $booking->duration_minutes - $billedMinutes;
+    $completed = $status === \App\Enums\BookingStatus::Completed;
+    $beforeStart = $booking->starts_at->isFuture();
 @endphp
 @extends('layouts.workspace', ['title' => 'Session details', 'parent' => $teaching ? ['My Teaching', 'workspace.teaching'] : ['My Learning', 'workspace.learning']])
 
@@ -18,14 +22,21 @@
                 <div><dt>Scheduled end</dt><dd><x-workspace.booking-time :at="$booking->ends_at" /></dd></div>
                 <div><dt>Tutor</dt><dd>{{ $booking->tutor->name }}</dd></div>
                 <div><dt>Learner</dt><dd>{{ $booking->learner->name }}</dd></div>
-                <div><dt>Duration</dt><dd>{{ $booking->duration_minutes }} minutes</dd></div>
-                <div><dt>Time Credits</dt><dd>{{ \App\Support\TimeCredits::format($booking->duration_minutes) }}
-                    <span class="ws-note">{{ match ($status) {
-                        \App\Enums\BookingStatus::Completed => 'transferred to tutor',
-                        \App\Enums\BookingStatus::Cancelled => 'returned to learner',
-                        default => 'reserved',
-                    } }}</span>
+                <div><dt>Booked duration</dt><dd>{{ $booking->duration_minutes }} minutes</dd></div>
+                @if (($elapsedMinutes = $session?->elapsedMinutes()) !== null)
+                    <div><dt>Actual duration</dt><dd>{{ \App\Support\TimeCredits::duration($elapsedMinutes) }}</dd></div>
+                @endif
+                <div><dt>Booked Time Credits</dt><dd>{{ \App\Support\TimeCredits::format($booking->duration_minutes) }}
+                    @if (! $completed)
+                        <span class="ws-note">{{ $status === \App\Enums\BookingStatus::Cancelled ? 'returned to learner' : 'reserved' }}</span>
+                    @endif
                 </dd></div>
+                @if ($billedMinutes !== null)
+                    <div><dt>{{ $completed ? 'Paid to tutor' : 'To be paid to tutor' }}</dt><dd>{{ \App\Support\TimeCredits::format($billedMinutes) }} Time Credits</dd></div>
+                    @if ($returnedMinutes > 0)
+                        <div><dt>{{ $completed ? 'Returned to learner' : 'To be returned to learner' }}</dt><dd>{{ \App\Support\TimeCredits::format($returnedMinutes) }} Time Credits</dd></div>
+                    @endif
+                @endif
             </dl>
             @if (filled($booking->skillOffering?->description))
                 <h3 class="ws-skill-title">Current skill description</h3>
@@ -61,17 +72,19 @@
 
             @if ($session)
                 <div class="ws-action-row ws-booking-actions">
-                    @if ($teaching && $status === \App\Enums\BookingStatus::Scheduled && $booking->starts_at->lte(now()))
+                    @if ($teaching && $status === \App\Enums\BookingStatus::Scheduled && $beforeStart)
+                        <x-workspace.confirm-booking-action id="start-session-early" title="Start session early"
+                            :action="route('workspace.bookings.start', $booking)"
+                            description="This marks the session in progress and closes cancellation. Time Credits start counting at the scheduled start time." />
+                    @elseif ($teaching && $status === \App\Enums\BookingStatus::Scheduled)
                         <form method="post" action="{{ route('workspace.bookings.start', $booking) }}">
                             @csrf
                             <x-workspace.button type="submit">Start session</x-workspace.button>
                         </form>
                     @elseif ($teaching && $status === \App\Enums\BookingStatus::InProgress)
-                        <x-workspace.confirm-booking-action id="end-session" title="End session" :action="route('workspace.bookings.end', $booking)"
-                            description="The learner will be able to confirm completion after the session ends." />
-                    @elseif (! $teaching && $status === \App\Enums\BookingStatus::AwaitingConfirmation)
-                        <x-workspace.confirm-booking-action id="confirm-completion" title="Confirm completion" :action="route('workspace.bookings.confirm', $booking)"
-                            description="Confirm that the lesson took place. This transfers the reserved Time Credits to your tutor." />
+                        <x-workspace.confirm-booking-action id="end-session" :title="$booking->ends_at->isFuture() ? 'End session early' : 'End session'"
+                            :action="route('workspace.bookings.end', $booking)"
+                            description="The session ends now. Credits are based on billable minutes and stay reserved until the learner submits a review." />
                     @endif
                     @if ($booking->isCancellable())
                         <x-workspace.confirm-booking-action id="cancel-booking" title="Cancel booking" variant="danger"
@@ -79,17 +92,37 @@
                             description="Cancelling returns the reserved Time Credits to the learner and makes the slot available again if it is still eligible." />
                     @endif
                 </div>
-                @if ($teaching && $status === \App\Enums\BookingStatus::Scheduled && $booking->starts_at->isFuture())
-                    <p class="ws-note">You can start this session at its scheduled start time.</p>
-                @endif
-                @if ($teaching && $status === \App\Enums\BookingStatus::AwaitingConfirmation)
-                    <p class="ws-note">Time Credits will transfer when the learner confirms completion.</p>
+                @if ($status === \App\Enums\BookingStatus::AwaitingConfirmation)
+                    @if ($teaching)
+                        <p class="ws-note">Time Credits will be settled when the learner submits a review.</p>
+                    @else
+                        <form class="ws-form ws-booking-actions" method="post" action="{{ route('workspace.bookings.confirm', $booking) }}">
+                            @csrf
+                            <x-workspace.select id="session-rating" name="rating" label="Session rating" required>
+                                <option value="">Choose a rating</option>
+                                @foreach (range(5, 1) as $rating)
+                                    <option value="{{ $rating }}" @selected((string) \App\Support\FormInput::old('rating') === (string) $rating)>{{ $rating }} out of 5</option>
+                                @endforeach
+                            </x-workspace.select>
+                            <x-workspace.textarea id="session-comment" name="comment" label="Comment (optional)" rows="4" maxlength="1000">{{ \App\Support\FormInput::old('comment') }}</x-workspace.textarea>
+                            <div><x-workspace.button type="submit">Submit review and release credits</x-workspace.button></div>
+                        </form>
+                    @endif
                 @endif
             @else
                 <p class="ws-note">Session actions are unavailable because the session record is missing.</p>
             @endif
         </x-workspace.card>
     </div>
+
+    @if ($completed && $session?->learner_rating !== null)
+        <x-workspace.card title="Learner review">
+            <p>{{ $session->learner_rating }} out of 5</p>
+            @if ($session->learner_comment !== null)
+                <p class="ws-long-copy">{{ $session->learner_comment }}</p>
+            @endif
+        </x-workspace.card>
+    @endif
 
     <x-workspace.session-materials :booking="$booking" :materials="$materials" :availability="$materialAvailability" />
 @endsection

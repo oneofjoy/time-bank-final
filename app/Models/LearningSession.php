@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Carbon\CarbonInterface;
 use Database\Factories\LearningSessionFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -23,7 +24,35 @@ class LearningSession extends Model
             'started_at' => 'immutable_datetime',
             'ended_at' => 'immutable_datetime',
             'confirmed_at' => 'immutable_datetime',
+            'billed_minutes' => 'integer',
+            'learner_rating' => 'integer',
         ];
+    }
+
+    public function elapsedMinutes(?CarbonInterface $end = null, ?CarbonInterface $earliestStart = null): ?int
+    {
+        $end ??= $this->ended_at;
+        if (! $this->started_at || ! $end) {
+            return null;
+        }
+
+        $start = $earliestStart && $this->started_at->lt($earliestStart) ? $earliestStart : $this->started_at;
+
+        return intdiv(max(0, $end->getTimestamp() - $start->getTimestamp()), 60);
+    }
+
+    public function billableMinutes(Booking $booking, ?CarbonInterface $end = null): ?int
+    {
+        $minutes = $this->elapsedMinutes($end, $booking->starts_at);
+
+        return $minutes === null ? null : min($booking->duration_minutes, $minutes);
+    }
+
+    public static function elapsedMinutesSql(string $driver): string
+    {
+        return $driver === 'sqlite'
+            ? "CAST((strftime('%s', learning_sessions.ended_at) - strftime('%s', learning_sessions.started_at)) / 60 AS INTEGER)"
+            : 'TIMESTAMPDIFF(MINUTE, learning_sessions.started_at, learning_sessions.ended_at)';
     }
 
     public static function isSafeMeetingUrl(string $url): bool

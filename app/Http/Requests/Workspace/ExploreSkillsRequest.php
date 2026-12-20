@@ -16,7 +16,7 @@ class ExploreSkillsRequest extends FormRequest
             'q' => ['nullable', 'string', 'max:120'],
             'category' => ['nullable', 'integer', Rule::exists('skill_categories', 'id')],
             'level' => ['nullable', Rule::enum(SkillLevel::class)],
-            'duration' => ['nullable', 'integer', Rule::in(config('timebank.session_durations'))],
+            'duration' => ['nullable', 'integer', 'between:'.config('timebank.min_session_minutes').','.config('timebank.max_session_minutes')],
             'sort' => ['nullable', Rule::in(['recent', 'title'])],
         ];
     }

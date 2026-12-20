@@ -37,7 +37,8 @@ class AcademicDemoTest extends TestCase
         ])->assertRedirect()->assertSessionHasNoErrors();
         $this->assertSame('I teach sketching.', $tutor->profile()->firstOrFail()->bio);
 
-        $category = SkillCategory::factory()->create();
+        $category = SkillCategory::where('name', 'Other')->sole();
+        $this->get(route('workspace.skills.create'))->assertOk()->assertSee('Other');
         $this->post(route('workspace.skills.store'), [
             'title' => 'Sketch from Objects', 'description' => 'Practice drawing the shapes of everyday objects.',
             'skill_category_id' => $category->id, 'level' => 'beginner', 'duration_minutes' => 30,
@@ -45,7 +46,7 @@ class AcademicDemoTest extends TestCase
         ])->assertRedirect()->assertSessionHasNoErrors();
         $skill = SkillOffering::where('title', 'Sketch from Objects')->sole();
         Storage::disk('local')->assertExists($skill->cover_image_path);
-        $start = CarbonImmutable::tomorrow(config('app.timezone'))->setHour(10);
+        $start = CarbonImmutable::tomorrow(config('timebank.timezone'))->setHour(10);
         foreach ([$start, $start->addHour()] as $slotStart) {
             $this->post(route('workspace.availability.store'), [
                 'skill_id' => $skill->id, 'starts_at' => $slotStart->format('Y-m-d\TH:i'),
@@ -57,7 +58,7 @@ class AcademicDemoTest extends TestCase
         $this->post(route('logout'))->assertRedirect();
         $this->post(route('login.store'), ['identifier' => $learner->email, 'password' => self::PASSWORD])
             ->assertRedirect(route('workspace'));
-        $this->get(route('workspace.explore', ['q' => 'Sketch']))->assertOk()->assertSee($skill->title);
+        $this->get(route('workspace.explore', ['q' => 'Sketch', 'category' => $category->id]))->assertOk()->assertSee($skill->title);
         $this->get(route('workspace.explore.book', [$skill, $first]))->assertOk();
         $this->book($skill, $first);
         $booking = Booking::sole();
@@ -88,27 +89,45 @@ class AcademicDemoTest extends TestCase
 
         $this->travelTo($booking->starts_at);
         $this->post(route('workspace.bookings.start', $booking))->assertRedirect()->assertSessionHasNoErrors();
-        $this->travelTo($booking->ends_at);
+        $this->get(route('workspace.bookings.show', $booking))->assertSee('End session early');
+        $this->travelTo($booking->starts_at->addMinutes(12));
         $this->post(route('workspace.bookings.end', $booking))->assertRedirect()->assertSessionHasNoErrors();
+        $this->assertSame(BookingStatus::AwaitingConfirmation, $booking->fresh()->status);
+        $this->assertBalance($learner, 30, 30);
+        $this->assertBalance($tutor, 60, 0);
+        $this->assertSame(1, $booking->creditTransactions()->count());
         $this->switchMember($learner);
-        $this->post(route('workspace.bookings.confirm', $booking))->assertRedirect()->assertSessionHasNoErrors();
+        $this->get(route('workspace.bookings.show', $booking))->assertOk()->assertSee('Submit review and release credits')
+            ->assertSee('0.2 Time Credits')->assertSee('0.3 Time Credits');
+        $this->postJson(route('workspace.bookings.confirm', $booking))->assertJsonValidationErrors('rating');
+        $this->postJson(route('workspace.bookings.confirm', $booking), ['rating' => 6])->assertJsonValidationErrors('rating');
+        $this->assertBalance($learner, 30, 30);
+        $this->assertBalance($tutor, 60, 0);
+        $review = ['rating' => 5, 'comment' => 'The tutor explained each step clearly.'];
+        $this->post(route('workspace.bookings.confirm', $booking), $review)->assertRedirect()->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('learning_sessions', [
+            'booking_id' => $booking->id, 'billed_minutes' => 12, 'learner_rating' => 5, 'learner_comment' => $review['comment'],
+        ]);
         $this->assertSame(BookingStatus::Completed, $booking->fresh()->status);
-        $this->assertBalance($learner, 30, 0);
-        $this->assertBalance($tutor, 90, 0);
-        $this->get(route('workspace.wallet'))->assertOk()->assertSee(CreditMovement::SettlementDebit->label());
+        $this->assertBalance($learner, 48, 0);
+        $this->assertBalance($tutor, 72, 0);
+        $this->postJson(route('workspace.bookings.confirm', $booking), $review)->assertJsonValidationErrors('session');
+        $this->assertSame(3, $booking->creditTransactions()->count());
+        $this->get(route('workspace.wallet'))->assertOk()->assertSee(CreditMovement::SettlementDebit->label())->assertViewHas('spent', 12);
         $this->get(route('workspace'))->assertOk()->assertSee('Completed sessions')
-            ->assertViewHas('completedLearning', 1)->assertViewHas('learnedMinutes', 30);
+            ->assertViewHas('completedLearning', 1)->assertViewHas('learnedMinutes', 12);
         $this->switchMember($tutor);
-        $this->get(route('workspace.wallet'))->assertOk()->assertSee(CreditMovement::SettlementCredit->label());
+        $this->get(route('workspace.bookings.show', $booking))->assertOk()->assertSee($review['comment']);
+        $this->get(route('workspace.wallet'))->assertOk()->assertSee(CreditMovement::SettlementCredit->label())->assertViewHas('earned', 12);
         $this->post(route('workspace.materials.store', $booking), ['material_file' => $this->png('late.png')])->assertForbidden();
 
         $this->switchMember($learner);
         $this->book($skill, $second);
         $cancelled = Booking::where('availability_id', $second->id)->sole();
-        $this->assertBalance($learner, 0, 30);
+        $this->assertBalance($learner, 18, 30);
         $this->post(route('workspace.bookings.cancel', $cancelled))->assertRedirect()->assertSessionHasNoErrors();
         $this->postJson(route('workspace.bookings.cancel', $cancelled))->assertUnprocessable();
-        $this->assertBalance($learner, 30, 0);
+        $this->assertBalance($learner, 48, 0);
         $this->assertSame(1, CreditTransaction::where('booking_id', $cancelled->id)->where('type', CreditMovement::Refund)->count());
         $this->get(route('admin.overview'))->assertForbidden();
 

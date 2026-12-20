@@ -21,7 +21,7 @@
         <x-workspace.stat label="Total spent" :value="\App\Support\TimeCredits::format($wallet ? $spent : null)"
             icon="book" :detail="$wallet ? \App\Support\TimeCredits::duration($spent).' on completed learning sessions' : null" />
     </div>
-    <x-workspace.card title="Transaction history" description="Times are shown in {{ config('app.timezone') }}.">
+    <x-workspace.card title="Transaction history" description="Times are shown in WIB.">
         <x-workspace.form-errors />
         <form method="get" action="{{ route('workspace.wallet') }}" class="ws-action-row ws-status-filters">
             <x-workspace.select id="wallet-type" name="type" label="Transaction type">
@@ -41,7 +41,7 @@
         @endif
     </x-workspace.card>
     <x-workspace.modal id="workspace-credit-info" title="About Time Credits">
-        <p>One hour of teaching earns 1 Time Credit. A 30-minute session is worth 0.5 Time Credits.</p>
+        <p>One hour of teaching earns 1 Time Credit. The booked duration is held and the learner’s review pays for whole minutes spent, up to the booked duration. Any unused minutes return to the learner.</p>
         <p>Booking reserves credits. They transfer when the learner confirms completion or return to the learner after an eligible cancellation.</p>
         <p>Earned credits count completed teaching sessions. Starter credits and refunds appear separately in your history.</p>
         <x-workspace.button variant="secondary" data-dialog-close>Got it</x-workspace.button>

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\Workspace\MeetingLinkRequest;
+use App\Http\Requests\Workspace\ReviewSessionRequest;
 use App\Models\Booking;
 use App\Services\BookingWorkflow;
 use Illuminate\Http\RedirectResponse;
@@ -30,13 +31,13 @@ class BookingSessionController extends Controller
     {
         $this->workflow->end($request->user(), $booking);
 
-        return to_route('workspace.bookings.show', $booking)->with('status', 'The session ended. The learner can now confirm completion.');
+        return to_route('workspace.bookings.show', $booking)->with('status', 'The session ended. The learner can now review it to release the Time Credits.');
     }
 
-    public function confirm(Request $request, Booking $booking): RedirectResponse
+    public function confirm(ReviewSessionRequest $request, Booking $booking): RedirectResponse
     {
-        $this->workflow->confirm($request->user(), $booking);
+        $this->workflow->confirm($request->user(), $booking, (int) $request->validated('rating'), $request->validated('comment'));
 
-        return to_route('workspace.bookings.show', $booking)->with('status', 'The session is complete and the Time Credits were transferred.');
+        return to_route('workspace.bookings.show', $booking)->with('status', 'Your review was saved and the session payment was settled.');
     }
 }

@@ -21,7 +21,8 @@ class WalletController extends Controller
             'wallet' => $wallet,
             'type' => $type,
             'earned' => (int) $wallet?->transactions()->where('type', CreditMovement::SettlementCredit)->sum('available_delta_minutes'),
-            'spent' => -(int) $wallet?->transactions()->where('type', CreditMovement::SettlementDebit)->sum('reserved_delta_minutes'),
+            'spent' => (int) $wallet?->transactions()->where('type', CreditMovement::SettlementDebit)
+                ->selectRaw('SUM(-reserved_delta_minutes - available_delta_minutes) AS spent')->value('spent'),
             'transactions' => $history?->latest('created_at')->latest('id')->paginate(15)->appends($request->validated()),
         ]);
     }

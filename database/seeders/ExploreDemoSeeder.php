@@ -37,7 +37,7 @@ class ExploreDemoSeeder extends Seeder
         DB::transaction(function () use ($availability): void {
             $this->call(SkillCategorySeeder::class);
             $categories = SkillCategory::query()->pluck('id', 'slug');
-            $start = CarbonImmutable::today(config('app.timezone'))->addDays(2)->setHour(9);
+            $start = CarbonImmutable::today(config('timebank.timezone'))->addDays(2)->setHour(9);
 
             foreach (self::SKILLS as $name => $offerings) {
                 $tutor = User::query()->where('username', 'timebank_demo_'.$name)

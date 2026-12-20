@@ -137,6 +137,6 @@ class LearningActivityDemoSeeder extends Seeder
         $workflow->start($tutor, $booking);
         Date::setTestNow($end);
         $workflow->end($tutor, $booking);
-        $workflow->confirm($learner, $booking);
+        $workflow->confirm($learner, $booking, 5);
     }
 }

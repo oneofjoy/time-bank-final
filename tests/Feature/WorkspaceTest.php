@@ -117,7 +117,7 @@ class WorkspaceTest extends TestCase
 
     public function test_overview_activity_counts_only_the_members_completed_learning_dates_in_the_last_year(): void
     {
-        $today = CarbonImmutable::parse('2026-12-03 12:00:00', 'UTC');
+        $today = CarbonImmutable::parse('2026-12-03 12:00:00', 'Asia/Jakarta');
         $this->travelTo($today);
         $member = User::factory()->create();
         $other = User::factory()->create();
@@ -125,7 +125,7 @@ class WorkspaceTest extends TestCase
             $tutor ??= User::factory()->create();
             $offering = SkillOffering::factory()->for($tutor, 'tutor')->create();
             $slot = Availability::factory()->for($tutor, 'tutor')->create([
-                'starts_at' => $startsAt, 'ends_at' => $startsAt->addMinutes($offering->duration_minutes),
+                'starts_at' => $startsAt->utc(), 'ends_at' => $startsAt->addMinutes($offering->duration_minutes)->utc(),
             ]);
             Booking::factory()->for($learner, 'learner')->for($offering, 'skillOffering')->for($slot)
                 ->create(['status' => $status]);

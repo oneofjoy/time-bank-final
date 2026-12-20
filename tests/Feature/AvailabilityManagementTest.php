@@ -2,9 +2,13 @@
 
 namespace Tests\Feature;
 
+use App\Enums\BookingStatus;
+use App\Models\Availability;
 use App\Models\Booking;
+use App\Models\LearningSession;
 use App\Models\SkillOffering;
 use App\Models\User;
+use App\Support\WorkspaceTime;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -63,6 +67,29 @@ class AvailabilityManagementTest extends TestCase
         $this->assertDatabaseCount('availabilities', 2);
     }
 
+    public function test_completed_slot_that_already_started_allows_new_availability_after_midnight(): void
+    {
+        $midnight = CarbonImmutable::create(2026, 12, 21, 0, 0, 0, 'Asia/Jakarta')->utc();
+        $this->travelTo($midnight->addMinutes(4));
+        $skill = SkillOffering::factory()->create(['duration_minutes' => 15, 'is_active' => true]);
+        $oldSlot = Availability::factory()->for($skill->tutor, 'tutor')->create([
+            'starts_at' => $midnight->subMinute(), 'ends_at' => $midnight->addMinutes(14),
+        ]);
+        $finished = Booking::factory()->for($oldSlot)->for($skill, 'skillOffering')->create(['status' => BookingStatus::Completed]);
+        LearningSession::factory()->for($finished)->create([
+            'started_at' => $midnight->subMinutes(23),
+            'ended_at' => $midnight->subMinutes(22),
+            'confirmed_at' => $midnight->subMinutes(21),
+        ]);
+
+        $start = $midnight->addMinutes(6);
+        $this->actingAs($skill->tutor)->post(route('workspace.availability.store'), $this->timeRange($skill, $start, 15))
+            ->assertRedirectToRoute('workspace.availability')->assertSessionHasNoErrors();
+        $this->assertEquals($start, $skill->tutor->availabilities()->open()->sole()->starts_at);
+        $this->assertEquals($midnight->addMinutes(14), $oldSlot->refresh()->ends_at);
+        $this->assertSame(BookingStatus::Completed, $finished->refresh()->status);
+    }
+
     public function test_booked_slot_history_and_ownership_are_enforced(): void
     {
         $skill = SkillOffering::factory()->create(['duration_minutes' => 60, 'is_active' => true]);
@@ -83,6 +110,6 @@ class AvailabilityManagementTest extends TestCase
 
     private function timeRange(SkillOffering $skill, CarbonImmutable $start, int $duration = 60): array
     {
-        return ['skill_id' => $skill->id, 'starts_at' => $start->format('Y-m-d\TH:i'), 'ends_at' => $start->addMinutes($duration)->format('Y-m-d\TH:i')];
+        return ['skill_id' => $skill->id, 'starts_at' => WorkspaceTime::format($start, 'Y-m-d\TH:i'), 'ends_at' => WorkspaceTime::format($start->addMinutes($duration), 'Y-m-d\TH:i')];
     }
 }

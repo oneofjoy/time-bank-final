@@ -12,7 +12,7 @@ use App\Models\CreditTransaction;
 use App\Models\User;
 use App\Services\Admin\IntegrityAudit;
 use App\Services\Admin\StorageAudit;
-use Carbon\CarbonImmutable;
+use App\Support\WorkspaceTime;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\View\View;
 
@@ -25,7 +25,7 @@ class MonitorController extends Controller
             ->when($filters['q'] ?? null, fn (Builder $query, string $q) => $query->where(fn (Builder $match) => $this->nameSearch($match, $q)->orWhereLike('email', '%'.$q.'%')))
             ->when($filters['filter'] ?? null, fn (Builder $query, string $role) => $query->where('role', $role))
             ->latest('id')->paginate(20)->appends($filters)
-            ->through(fn (User $user) => [[$user->name, route('admin.users.show', $user)], $user->username, $user->email, ucfirst($user->role->value), $user->created_at?->toDateString()]);
+            ->through(fn (User $user) => [[$user->name, route('admin.users.show', $user)], $user->username, $user->email, ucfirst($user->role->value), WorkspaceTime::format($user->created_at, 'Y-m-d')]);
 
         return view('admin.list', [
             'title' => 'Users', 'searchLabel' => 'Name, username, or email', 'records' => $records,
@@ -41,7 +41,7 @@ class MonitorController extends Controller
         return view('admin.detail', [
             'title' => $user->name, 'parent' => ['Users', 'admin.users.index'],
             'facts' => [
-                'Username' => $user->username, 'Email' => $user->email, 'Role' => ucfirst($user->role->value), 'Joined' => $user->created_at?->toDateString(),
+                'Username' => $user->username, 'Email' => $user->email, 'Role' => ucfirst($user->role->value), 'Joined' => WorkspaceTime::format($user->created_at, 'Y-m-d'),
                 'Skill offerings' => $user->skill_offerings_count, 'Learning bookings' => $user->learning_bookings_count,
                 'Teaching bookings' => $user->teaching_bookings_count, 'Materials uploaded' => $user->uploaded_materials_count,
             ],
@@ -65,7 +65,7 @@ class MonitorController extends Controller
         $records = $this->dates($query, 'starts_at', $filters)->latest('starts_at')->latest('id')->paginate(20)->appends($filters)
             ->through(fn (Booking $booking) => [
                 ['#'.$booking->id.' '.$booking->skill_title, route('admin.bookings.show', $booking)],
-                $booking->learner->name, $booking->tutor->name, $booking->starts_at->format('d M Y H:i T'),
+                $booking->learner->name, $booking->tutor->name, WorkspaceTime::format($booking->starts_at),
                 $booking->duration_minutes.' min', $booking->status->label(),
             ]);
 
@@ -79,21 +79,22 @@ class MonitorController extends Controller
 
     public function booking(Booking $booking): View
     {
-        $booking->load(['learner:id,name', 'tutor:id,name', 'learningSession:booking_id,started_at,ended_at,confirmed_at']);
+        $booking->load(['learner:id,name', 'tutor:id,name', 'learningSession:booking_id,started_at,ended_at,confirmed_at,billed_minutes']);
 
         return view('admin.detail', [
             'title' => 'Booking #'.$booking->id,
             'parent' => ['Bookings and sessions', 'admin.bookings.index'],
             'facts' => [
                 'Skill' => $booking->skill_title, 'Learner' => $booking->learner->name, 'Tutor' => $booking->tutor->name,
-                'Status' => $booking->status->label(), 'Starts' => $booking->starts_at->format('d M Y H:i T'),
-                'Ends' => $booking->ends_at->format('d M Y H:i T'),
+                'Status' => $booking->status->label(), 'Starts' => WorkspaceTime::format($booking->starts_at),
+                'Ends' => WorkspaceTime::format($booking->ends_at),
                 'Duration and booked cost' => $booking->duration_minutes.' min',
+                'Billable minutes' => $booking->billedMinutes(),
                 'Outstanding reserve' => $booking->creditTransactions()->sum('reserved_delta_minutes').' min',
-                'Started' => $booking->learningSession?->started_at?->format('d M Y H:i T'),
-                'Ended' => $booking->learningSession?->ended_at?->format('d M Y H:i T'),
-                'Confirmed' => $booking->learningSession?->confirmed_at?->format('d M Y H:i T'),
-                'Cancelled' => $booking->cancelled_at?->format('d M Y H:i T'),
+                'Started' => WorkspaceTime::format($booking->learningSession?->started_at),
+                'Ended' => WorkspaceTime::format($booking->learningSession?->ended_at),
+                'Confirmed' => WorkspaceTime::format($booking->learningSession?->confirmed_at),
+                'Cancelled' => WorkspaceTime::format($booking->cancelled_at),
             ],
         ]);
     }
@@ -115,7 +116,7 @@ class MonitorController extends Controller
                 '#'.$entry->id, $entry->wallet->user->name.' · #'.$entry->wallet_id, $entry->type->label(),
                 $entry->available_delta_minutes, $entry->reserved_delta_minutes,
                 $entry->booking_id ? ['#'.$entry->booking_id, route('admin.bookings.show', $entry->booking_id)] : null,
-                $entry->created_at->format('d M Y H:i T'),
+                WorkspaceTime::format($entry->created_at),
             ]);
 
         return view('admin.list', [
@@ -143,7 +144,7 @@ class MonitorController extends Controller
 
     private function dates(Builder $query, string $column, array $filters): Builder
     {
-        return $query->when($filters['from'] ?? null, fn (Builder $query, string $date) => $query->where($column, '>=', $date.' 00:00:00'))
-            ->when($filters['to'] ?? null, fn (Builder $query, string $date) => $query->where($column, '<', CarbonImmutable::createFromFormat('!Y-m-d', $date)->addDay()));
+        return $query->when($filters['from'] ?? null, fn (Builder $query, string $date) => $query->where($column, '>=', WorkspaceTime::utcDayStart($date)))
+            ->when($filters['to'] ?? null, fn (Builder $query, string $date) => $query->where($column, '<', WorkspaceTime::utcDayStart($date)->addDay()));
     }
 }

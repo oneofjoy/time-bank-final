@@ -5,7 +5,7 @@ Verification date: 3 December 2026. PHP 8.2.12, Laravel 12.75.0, Tailwind 4.3.5,
 | Check | Result |
 | --- | --- |
 | Complete Laravel suite on SQLite in memory | 93 passed, 1,526 assertions, zero failed or skipped. |
-| Full academic demo | One feature test executes all six scenarios with 118 assertions and synthetic accounts. |
+| Full academic demo | One feature test executes all six scenarios with synthetic accounts, including early completion and review-gated settlement. |
 | Isolated MariaDB 10.4.32 | Seven migrations applied, six concurrent cases passed with 37 assertions. All 12 admin audit queries ran against MariaDB. |
 | Development MariaDB 10.4.32 | Seven migrations already applied. Zero findings across all 12 integrity checks in a read-only run. No application data was changed for verification. |
 | Formatting and production build | Pint passed on the changed PHP files, and the Tailwind and Vite build published 40 landing files and emitted six Vite files. |
@@ -34,12 +34,14 @@ The test submits real Laravel routes and controls the in-session clock to avoid 
 | --- | --- |
 | 1. Register | Two members initialize profiles and wallets with one 60-minute starter transaction each and reach the workspace. |
 | 2. Prepare to teach | Tutor updates their bio and avatar, publishes a covered offering, and adds two slots. Learner finds the offering through Explore. |
-| 3. Learn and exchange credit | Learner reserves 30 minutes. Tutor starts and ends the session. Learner confirms, the reservation settles, both wallet histories show the matching movements, and the workspace reports completed sessions. |
+| 3. Learn and exchange credit | Learner reserves 30 minutes. Tutor ends the session after 12 minutes. Reserved and available balances hold until the learner submits a rating. Then 12 minutes reach the tutor, 18 minutes return to the learner, and both wallet histories show the matching movements. |
 | 4. Materials | Tutor uploads and replaces an image attachment. Learner downloads both versions, an outsider is denied, tutor deletes the file, and a late upload after completion is forbidden. |
 | 5. Cancellation | The second booking reserves 30 minutes and is cancelled before its start. The ledger records one refund. A repeat request fails. |
 | 6. Administration | A provisioned administrator signs in, sees the statistics, adds a category, and reviews users, bookings, transactions, storage and credit integrity. Member access is forbidden. Separate tests cover category edit, delete and in-use protection. |
 
 For a manual demonstration, provision a separate local database before running migrations and `php artisan db:seed --class=TimeBankDemoSeeder`. The existing seeder is repeatable. Use registration for interactive member accounts with known passwords, and use `timebank:create-admin` for a separately authorized demo administrator.
+
+The revised demo asserts both wallet balances before review and after settlement. It also covers a missing or invalid rating and a repeated submission. Separate tests cover a session shorter than one minute, an overlong session, and a booking that falls on different UTC and WIB dates. The MariaDB race suite checks that simultaneous review submissions for a shortened session pay the tutor and return unused credits exactly once.
 
 ## Browser verification
 

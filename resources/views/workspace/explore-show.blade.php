@@ -19,17 +19,17 @@
             @endif
         </x-workspace.card>
     </div>
-    <x-workspace.card title="Upcoming teaching slots" description="All times are shown in {{ config('app.timezone') }}.">
+    <x-workspace.card title="Upcoming teaching slots" description="All times are shown in WIB.">
         @if ($slots->isNotEmpty())
             <ul class="ws-slot-list">
                 @foreach ($slots as $slot)
                     <li>
                         <div>
-                            <strong><time datetime="{{ $slot->starts_at->toIso8601String() }}">{{ $slot->starts_at->setTimezone(config('app.timezone'))->format('D, d M Y · H:i') }}</time></strong>
+                            <strong><x-workspace.booking-time :at="$slot->starts_at" format="D, d M Y · H:i" /></strong>
                             <p class="ws-note">{{ $skill->duration_minutes }} minutes</p>
                         </div>
                         <x-workspace.button variant="secondary" :href="route('workspace.explore.book', [$skill, $slot])"
-                            aria-label="Book session on {{ $slot->starts_at->setTimezone(config('app.timezone'))->format('D, d M Y H:i T') }}">Book session</x-workspace.button>
+                            aria-label="Book session on {{ \App\Support\WorkspaceTime::format($slot->starts_at) }}">Book session</x-workspace.button>
                     </li>
                 @endforeach
             </ul>

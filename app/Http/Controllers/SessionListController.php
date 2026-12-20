@@ -6,7 +6,7 @@ use App\Enums\BookingStatus;
 use App\Http\Requests\Workspace\ScheduleRequest;
 use App\Http\Requests\Workspace\SessionListRequest;
 use App\Models\Booking;
-use Carbon\CarbonImmutable;
+use App\Support\WorkspaceTime;
 use Illuminate\View\View;
 
 class SessionListController extends Controller
@@ -33,13 +33,13 @@ class SessionListController extends Controller
         $query->where('status', '!=', BookingStatus::Cancelled);
 
         if (filled($filters['from'] ?? null)) {
-            $query->where('starts_at', '>=', CarbonImmutable::parse($filters['from'])->startOfDay());
+            $query->where('starts_at', '>=', WorkspaceTime::utcDayStart($filters['from']));
         }
         if (filled($filters['to'] ?? null)) {
-            $query->where('starts_at', '<', CarbonImmutable::parse($filters['to'])->addDay()->startOfDay());
+            $query->where('starts_at', '<', WorkspaceTime::utcDayStart($filters['to'])->addDay());
         }
         if (blank($filters['from'] ?? null) && blank($filters['to'] ?? null)) {
-            $query->blocking()->where('starts_at', '>=', now()->startOfDay());
+            $query->blocking()->where('starts_at', '>=', WorkspaceTime::local(now())->startOfDay()->utc());
         }
 
         return view('workspace.schedule', [

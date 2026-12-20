@@ -33,15 +33,19 @@ class CreditLedger
         $this->record($learner, $booking, CreditMovement::Refund, $booking->duration_minutes, -$booking->duration_minutes);
     }
 
-    public function settle(Booking $booking): void
+    public function settle(Booking $booking, int $billedMinutes): void
     {
+        if ($billedMinutes < 0 || $billedMinutes > $booking->duration_minutes) {
+            throw ValidationException::withMessages(['credits' => 'The session payment exceeds its allowed credit reservation.']);
+        }
+
         $wallets = $this->lockWallets([$booking->learner_id, $booking->tutor_id]);
         $learner = $wallets[$booking->learner_id];
         $tutor = $wallets[$booking->tutor_id];
         $this->verifyReservation($booking, $learner);
 
-        $this->record($learner, $booking, CreditMovement::SettlementDebit, 0, -$booking->duration_minutes);
-        $this->record($tutor, $booking, CreditMovement::SettlementCredit, $booking->duration_minutes, 0);
+        $this->record($learner, $booking, CreditMovement::SettlementDebit, $booking->duration_minutes - $billedMinutes, -$booking->duration_minutes);
+        $this->record($tutor, $booking, CreditMovement::SettlementCredit, $billedMinutes, 0);
     }
 
     /** @return array<int, Wallet> */

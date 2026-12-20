@@ -18,5 +18,14 @@ class SkillCategorySeeder extends Seeder
         foreach ($categories as $slug => $name) {
             SkillCategory::firstOrCreate(['slug' => $slug], ['name' => $name]);
         }
+
+        if (SkillCategory::whereRaw('LOWER(name) = ?', ['other'])->doesntExist()) {
+            $slug = 'other';
+            for ($suffix = 2; SkillCategory::where('slug', $slug)->exists(); $suffix++) {
+                $slug = 'other-'.$suffix;
+            }
+
+            SkillCategory::create(['name' => 'Other', 'slug' => $slug]);
+        }
     }
 }

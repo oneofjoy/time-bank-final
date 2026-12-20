@@ -11,14 +11,18 @@ class LearningActivity
 {
     public static function forMember(User $member): array
     {
-        $today = CarbonImmutable::now()->startOfDay();
+        $today = CarbonImmutable::now(config('timebank.timezone'))->startOfDay();
         $start = $today->subDays(364);
-        $counts = $member->learningBookings()
+        $bookings = $member->learningBookings();
+        $localDate = $bookings->getModel()->getConnection()->getDriverName() === 'sqlite'
+            ? "DATE(starts_at, '+7 hours')"
+            : 'DATE(DATE_ADD(starts_at, INTERVAL 7 HOUR))';
+        $counts = $bookings
             ->where('status', BookingStatus::Completed)
-            ->where('starts_at', '>=', $start)
-            ->where('starts_at', '<', $today->addDay())
-            ->selectRaw('DATE(starts_at) AS activity_date, COUNT(*) AS sessions')
-            ->groupByRaw('DATE(starts_at)')
+            ->where('starts_at', '>=', $start->utc())
+            ->where('starts_at', '<', $today->addDay()->utc())
+            ->selectRaw($localDate.' AS activity_date, COUNT(*) AS sessions')
+            ->groupBy('activity_date')
             ->pluck('sessions', 'activity_date');
 
         $weeks = [];

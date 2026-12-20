@@ -12,7 +12,7 @@
             <div class="ws-action-row ws-admin-activity">
                 <a class="ws-text-link" href="{{ route('admin.bookings.show', $booking) }}">#{{ $booking->id }} {{ $booking->skill_title }}</a>
                 <x-workspace.booking-status :status="$booking->status" />
-                <span>{{ $booking->created_at?->format('d M Y H:i T') }}</span>
+                <span>{{ \App\Support\WorkspaceTime::format($booking->created_at) }}</span>
             </div>
         @empty
             <x-workspace.empty-state icon="calendar" title="No bookings recorded" description="New bookings will appear here." />

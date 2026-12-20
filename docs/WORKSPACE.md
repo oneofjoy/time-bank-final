@@ -34,7 +34,7 @@ The topbar account menu links to My Profile and Settings and submits the existin
 ## Available in this phase
 
 - Overview uses the current member's name and wallet. It counts their future scheduled bookings and completed sessions by learner and tutor role. It previews up to four upcoming bookings and four recent wallet transactions.
-- Time Wallet displays available and reserved credits with a read-only, paginated ledger and a dialog explaining the credit rules. The data layer keeps integer minutes and converts them to credits for display. Session times use the application timezone.
+- Time Wallet displays available and reserved credits with a read-only, paginated ledger and a dialog explaining the credit rules. The data layer keeps integer minutes and converts them to credits for display. Session times use WIB.
 - My Profile shows the current member's initials, name, username, email, and bio. Settings shows their username and email. The quick actions on Overview navigate to existing workspace pages.
 
 ## Modules added after the foundation

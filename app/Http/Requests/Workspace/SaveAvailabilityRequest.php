@@ -10,7 +10,7 @@ class SaveAvailabilityRequest extends FormRequest
     {
         return [
             'skill_id' => ['required', 'integer'],
-            'starts_at' => ['required', 'date_format:Y-m-d\TH:i', 'after:now'],
+            'starts_at' => ['required', 'date_format:Y-m-d\TH:i'],
             'ends_at' => ['required', 'date_format:Y-m-d\TH:i', 'after:starts_at'],
             'tutor_id' => ['prohibited'],
         ];

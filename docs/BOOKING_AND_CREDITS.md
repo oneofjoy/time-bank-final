@@ -5,35 +5,35 @@
 1. A member opens an active offering from another tutor in Explore Skills and selects a future slot. The review shows the tutor, scheduled time, agreed duration, required credits, and the learner’s available balance.
 2. Booking saves the offering title, tutor, learner, slot, time range, and duration as agreed terms. It creates one learning session and reserves the cost in the learner’s Time Wallet. My Learning, My Teaching, and both schedules link to the same booking.
 3. The tutor may add an external HTTP or HTTPS meeting link to a scheduled or ongoing session. Participants can open the link in those states. Validation rejects unsafe schemes and embedded credentials. Details require participant authorization and use a private, no-store response.
-4. At or after the scheduled start, the tutor starts the session and later ends it. The learner confirms completion. The original reservation transfers to the tutor at confirmation.
+4. The tutor can select **Start session early** in Session Details when neither participant is in another session or has a booking that overlaps the time before the scheduled start. Starting moves the session to In progress and closes cancellation. After the tutor ends the session, the learner submits a rating from 1 to 5 with an optional comment. The review pays the tutor for whole minutes from the later of the actual and scheduled starts, up to the booked duration, and returns the unused reservation to the learner.
 5. Both participants may cancel a scheduled booking strictly before its start. A full refund restores the learner’s balance and an eligible slot can be booked again. My Learning and My Teaching preserve cancelled history.
 
 | Current state | Action | Authorized member | Next state |
 | --- | --- | --- | --- |
-| Scheduled | Start at or after scheduled time | Tutor | In progress |
+| Scheduled | Start, including early when both participants are free | Tutor | In progress |
 | Scheduled | Cancel before scheduled time | Learner or tutor | Cancelled |
-| In progress | End session | Tutor | Awaiting confirmation |
-| Awaiting confirmation | Confirm completion | Learner | Completed |
+| In progress | End session, including before the scheduled end | Tutor | Awaiting confirmation |
+| Awaiting confirmation | Submit a review and settle credits | Learner | Completed |
 
 The existing booking enum is the lifecycle authority. Learning-session timestamps record actual start, end, and confirmation. Cancellation records the actor and server timestamp. Completed and cancelled states are terminal.
 
 ## Ledger and transaction integrity
 
-Balances, costs, and transaction deltas use integer minutes. Sixty minutes equal one Time Credit. A booking uses its exact slot length and the active offering’s allowed duration. Subsequent edits to the offering preserve the original booking terms.
+Balances, costs, and transaction deltas use integer minutes. Sixty minutes equal one Time Credit. A booking uses its exact slot length and the active offering’s 15–120 minute duration. Subsequent edits to the offering preserve the booking’s terms. The full booked cost stays reserved until review or eligible cancellation. A session with less than one billable minute has a zero-cost settlement after review.
 
 | Entry | Wallet | Available minutes | Reserved minutes |
 | --- | --- | --- | --- |
 | Starter grant | Member | +grant | 0 |
 | Reserve | Learner | −cost | +cost |
-| Settlement debit | Learner | 0 | −cost |
-| Settlement credit | Tutor | +cost | 0 |
+| Settlement debit | Learner | +unused minutes | −booked cost |
+| Settlement credit | Tutor | +billed minutes | 0 |
 | Refund | Learner | +cost | −cost |
 
-`BookingWorkflow` applies role and state checks inside transactions. Participant rows are locked by ascending user ID. Creation then locks the offering, slot, and learner wallet before writing the booking, session, and reservation. Lifecycle writes lock the booking and session, and cancellation also locks the slot before the booking. Settlement locks both wallets in ascending wallet ID. Availability and offering changes use the same tutor-row lock. The shared overlap predicate checks scheduled, ongoing, and unconfirmed bookings in both learner and tutor roles, with adjacent time intervals allowed.
+`BookingWorkflow` applies role and state checks inside transactions. Participant rows are locked by ascending user ID. Creation then locks the offering, slot, and learner wallet before writing the booking, session, and reservation. Lifecycle writes lock the booking and session, and cancellation also locks the slot before the booking. Settlement locks both wallets in ascending wallet ID. Availability and offering changes use the same tutor-row lock. The shared overlap check covers scheduled, ongoing, and unconfirmed bookings in both learner and tutor roles. It includes the time before the scheduled start while a session is in progress. Adjacent time intervals are allowed.
 
 `CreditLedger` checks the actual balance and validates that the original reservation is the only booking movement before a refund or settlement. Balances and append-only entries commit together. Exceptions roll back the complete change, and transient database conflicts receive transaction retries. The existing unique slot claim and booking-movement keys backstop duplicate creation, settlement, and refunds. Repeating a completed or cancelled action is rejected. Deliberately rebooking an eligible cancelled slot creates a separate booking and reserve entry.
 
-Time Wallet totals count completed settlement entries only. Grants, reservations, and refunds remain distinct in the ledger. My Schedule defaults to scheduled and active appointments from the current application date. Supply a date range to include completed appointments. Cancelled bookings appear in the role histories. Overview totals sum completed duration separately for learning and teaching.
+Time Wallet totals use the net payment after unused credits return to the learner. My Schedule defaults to scheduled and active appointments from the current WIB date. Supply a date range to include completed appointments. Cancelled bookings appear in the role histories. Overview totals use the recorded billable minutes where available and elapsed minutes for older completed sessions without billing data.
 
 ## Routes and implementation
 

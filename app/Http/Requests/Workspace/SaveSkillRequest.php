@@ -16,7 +16,7 @@ class SaveSkillRequest extends FormRequest
             'description' => ['required', 'string', 'max:5000'],
             'skill_category_id' => ['required', 'integer', Rule::exists('skill_categories', 'id')],
             'level' => ['required', Rule::enum(SkillLevel::class)],
-            'duration_minutes' => ['required', 'integer', Rule::in(config('timebank.session_durations'))],
+            'duration_minutes' => ['required', 'integer', 'between:'.config('timebank.min_session_minutes').','.config('timebank.max_session_minutes')],
             'is_active' => [$this->isMethod('POST') ? 'required' : 'prohibited', 'boolean'],
             'cover' => [...MemberImages::rules(), 'prohibits:remove_cover'],
             'remove_cover' => ['sometimes', 'accepted'],

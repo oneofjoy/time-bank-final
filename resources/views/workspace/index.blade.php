@@ -67,9 +67,7 @@
                             <span class="ws-list-icon"><x-workspace.icon name="calendar" /></span>
                             <div>
                                 <a class="ws-text-link" href="{{ route('workspace.bookings.show', $booking) }}">{{ $booking->skill_title }}</a>
-                                <time datetime="{{ $booking->starts_at->toIso8601String() }}">
-                                    {{ $booking->starts_at->setTimezone(config('app.timezone'))->format('D, d M Y · H:i T') }}
-                                </time>
+                                <x-workspace.booking-time :at="$booking->starts_at" />
                             </div>
                             <x-workspace.badge :tone="$booking->learner_id === $member->id ? 'neutral' : 'warm'">
                                 {{ $booking->learner_id === $member->id ? 'Learning' : 'Teaching' }}

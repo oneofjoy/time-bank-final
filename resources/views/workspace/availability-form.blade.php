@@ -2,7 +2,7 @@
 @extends('layouts.workspace', ['title' => $title, 'parent' => ['Availability', 'workspace.availability']])
 
 @section('content')
-    <x-workspace.page-header :title="$title" :description="'Enter your start and end times in '.$timezone.'.'" />
+    <x-workspace.page-header :title="$title" description="Enter your start and end times in WIB." />
     <x-workspace.card title="Slot details">
         @if ($slot->bookings_exists)
             <x-workspace.empty-state icon="calendar" title="This slot has booking history" description="Its times and record must be preserved." />
@@ -27,10 +27,10 @@
                 </x-workspace.select>
                 <p class="ws-note" id="slot-skill-help">The slot can be used by any of your active skills with the same duration.</p>
                 <div class="ws-form-options">
-                    <x-workspace.field id="slot-start" name="starts_at" label="Start time ({{ $timezone }})" type="datetime-local"
-                        :value="\App\Support\FormInput::old('starts_at', $slot->starts_at?->setTimezone($timezone)->format('Y-m-d\TH:i'))" data-slot-start required />
-                    <x-workspace.field id="slot-end" name="ends_at" label="End time ({{ $timezone }})" type="datetime-local"
-                        :value="\App\Support\FormInput::old('ends_at', $slot->ends_at?->setTimezone($timezone)->format('Y-m-d\TH:i'))" data-slot-end required />
+                    <x-workspace.field id="slot-start" name="starts_at" label="Start time (WIB)" type="datetime-local"
+                        :value="\App\Support\FormInput::old('starts_at', \App\Support\WorkspaceTime::format($slot->starts_at, 'Y-m-d\TH:i'))" data-slot-start required />
+                    <x-workspace.field id="slot-end" name="ends_at" label="End time (WIB)" type="datetime-local"
+                        :value="\App\Support\FormInput::old('ends_at', \App\Support\WorkspaceTime::format($slot->ends_at, 'Y-m-d\TH:i'))" data-slot-end required />
                 </div>
                 <div class="ws-action-row">
                     <x-workspace.button type="submit">{{ $slot->exists ? 'Save slot' : 'Add slot' }}</x-workspace.button>

@@ -7,8 +7,11 @@ use App\Enums\CreditMovement;
 use App\Models\Booking;
 use App\Models\CreditTransaction;
 use App\Models\LearningSession;
+use App\Models\SkillOffering;
 use App\Models\User;
 use App\Models\Wallet;
+use App\Support\WorkspaceTime;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -63,9 +66,37 @@ class SessionWorkspaceTest extends TestCase
         $this->get(route('workspace.teaching'))->assertOk()->assertSee($teaching->skill_title)->assertDontSee($learning->skill_title);
         $this->get(route('workspace.schedule'))->assertOk()->assertSee($learning->skill_title)->assertSee($teaching->skill_title)
             ->assertDontSee($cancelled->skill_title)->assertDontSee($hidden->skill_title);
-        $this->get(route('workspace.schedule', ['role' => 'learning', 'from' => $learning->starts_at->toDateString(), 'to' => $learning->starts_at->toDateString()]))
+        $day = WorkspaceTime::local($learning->starts_at)->toDateString();
+        $this->get(route('workspace.schedule', ['role' => 'learning', 'from' => $day, 'to' => $day]))
             ->assertOk()->assertSee($learning->skill_title)->assertDontSee($teaching->skill_title);
         $this->get(route('workspace.schedule', ['to' => now()->subDays(3)->toDateString()]))->assertOk()->assertSee('No appointments match');
+    }
+
+    public function test_wib_slot_input_and_schedule_use_the_local_date_across_utc_midnight(): void
+    {
+        $this->travelTo(CarbonImmutable::parse('2026-12-20 17:10:00', 'UTC'));
+        $skill = SkillOffering::factory()->create(['duration_minutes' => 17, 'is_active' => true]);
+        $learner = User::factory()->create();
+        Wallet::factory()->for($learner)->create(['available_minutes' => 30]);
+
+        $this->actingAs($skill->tutor)->post(route('workspace.availability.store'), [
+            'skill_id' => $skill->id, 'starts_at' => '2026-12-21T00:05', 'ends_at' => '2026-12-21T00:22',
+        ])->assertSessionHasErrors('starts_at');
+        $this->post(route('workspace.availability.store'), [
+            'skill_id' => $skill->id, 'starts_at' => '2026-12-21T00:30', 'ends_at' => '2026-12-21T00:47',
+        ])->assertSessionHasNoErrors();
+        $slot = $skill->tutor->availabilities()->sole();
+        $this->assertSame('2026-12-20 17:30:00', $slot->starts_at->toDateTimeString());
+        $this->get(route('workspace.availability.edit', $slot))->assertOk()->assertSee('2026-12-21T00:30');
+
+        $this->actingAs($learner)->get(route('workspace.explore', ['duration' => 17]))->assertOk()->assertSee($skill->title);
+        $this->post(route('workspace.bookings.store'), ['skill_id' => $skill->id, 'availability_id' => $slot->id])
+            ->assertSessionHasNoErrors();
+        $this->assertSame(17, Booking::sole()->duration_minutes);
+        $this->get(route('workspace.schedule', ['from' => '2026-12-21', 'to' => '2026-12-21']))
+            ->assertOk()->assertSee($skill->title)->assertSee('Monday, 21 Dec 2026')->assertSee('00:30 WIB');
+        $this->get(route('workspace.schedule', ['from' => '2026-12-20', 'to' => '2026-12-20']))
+            ->assertOk()->assertDontSee($skill->title);
     }
 
     public function test_wallet_filters_and_totals_count_only_settlements(): void

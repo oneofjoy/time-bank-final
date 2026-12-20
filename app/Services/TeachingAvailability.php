@@ -2,10 +2,12 @@
 
 namespace App\Services;
 
+use App\Enums\BookingStatus;
 use App\Models\Availability;
 use App\Models\Booking;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -13,7 +15,7 @@ class TeachingAvailability
 {
     public function save(User $member, array $input, ?Availability $slot = null): void
     {
-        $timezone = config('app.timezone');
+        $timezone = config('timebank.timezone');
         $start = CarbonImmutable::createFromFormat('!Y-m-d\TH:i', $input['starts_at'], $timezone)->utc();
         $end = CarbonImmutable::createFromFormat('!Y-m-d\TH:i', $input['ends_at'], $timezone)->utc();
 
@@ -34,7 +36,9 @@ class TeachingAvailability
                 throw ValidationException::withMessages(['ends_at' => "The slot must be exactly {$skill->duration_minutes} minutes for this skill."]);
             }
 
-            $conflicts = $tutor->availabilities()->where('starts_at', '<', $end)->where('ends_at', '>', $start);
+            $conflicts = $tutor->availabilities()->where('starts_at', '<', $end)->where('ends_at', '>', $start)
+                ->where(fn (Builder $slot) => $slot->where('starts_at', '>', now())
+                    ->orWhereDoesntHave('bookings', fn (Builder $booking) => $booking->where('status', BookingStatus::Completed)));
             if ($slot) {
                 $conflicts->whereKeyNot($slot->id);
             }

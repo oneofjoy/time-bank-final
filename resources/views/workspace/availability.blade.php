@@ -1,7 +1,7 @@
 @extends('layouts.workspace', ['title' => 'Availability'])
 
 @section('content')
-    <x-workspace.page-header title="Availability" description="Manage your teaching slots. All times are shown in {{ config('app.timezone') }}.">
+    <x-workspace.page-header title="Availability" description="Manage your teaching slots. All times are shown in WIB.">
         <x-slot:actions>
             <x-workspace.button :href="route('workspace.availability.create')"><x-workspace.icon name="plus" /> Add a slot</x-workspace.button>
         </x-slot:actions>
@@ -11,13 +11,16 @@
         @if ($slots->isNotEmpty())
             <ul class="ws-slot-list">
                 @foreach ($slots as $slot)
+                    @php
+                        $sameDay = \App\Support\WorkspaceTime::local($slot->starts_at)->isSameDay(\App\Support\WorkspaceTime::local($slot->ends_at));
+                    @endphp
                     <li>
                         <div>
-                            <strong><time datetime="{{ $slot->starts_at->toIso8601String() }}">{{ $slot->starts_at->setTimezone(config('app.timezone'))->format('D, d M Y') }}</time></strong>
+                            <strong><x-workspace.booking-time :at="$slot->starts_at" format="D, d M Y" /></strong>
                             <p class="ws-note">
-                                <time datetime="{{ $slot->starts_at->toIso8601String() }}">{{ $slot->starts_at->setTimezone(config('app.timezone'))->format('H:i') }}</time>
+                                <x-workspace.booking-time :at="$slot->starts_at" format="H:i" />
                                 –
-                                <time datetime="{{ $slot->ends_at->toIso8601String() }}">{{ $slot->ends_at->setTimezone(config('app.timezone'))->format($slot->starts_at->isSameDay($slot->ends_at) ? 'H:i' : 'd M Y H:i') }}</time>
+                                <x-workspace.booking-time :at="$slot->ends_at" :format="$sameDay ? 'H:i' : 'd M Y H:i'" />
                                 · {{ (int) $slot->starts_at->diffInMinutes($slot->ends_at) }} min
                             </p>
                         </div>
@@ -35,7 +38,7 @@
                             @if ($slot->bookings_exists)
                                 <span class="ws-note">Booking history</span>
                             @else
-                                <a class="ws-text-link" href="{{ route('workspace.availability.edit', $slot) }}" aria-label="Edit slot on {{ $slot->starts_at->format('d M Y H:i') }}">Edit</a>
+                                <a class="ws-text-link" href="{{ route('workspace.availability.edit', $slot) }}" aria-label="Edit slot on {{ \App\Support\WorkspaceTime::format($slot->starts_at) }}">Edit</a>
                                 <details class="ws-delete-details">
                                     <summary>Remove</summary>
                                     <form method="post" action="{{ route('workspace.availability.destroy', $slot) }}">

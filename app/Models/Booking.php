@@ -57,12 +57,25 @@ class Booking extends Model
 
     public function scopeOverlapping(Builder $query, CarbonInterface $start, CarbonInterface $end): Builder
     {
-        return $query->where('starts_at', '<', $end)->where('ends_at', '>', $start);
+        return $query->where('ends_at', '>', $start)
+            ->where(fn (Builder $overlap) => $overlap->where('starts_at', '<', $end)
+                ->orWhere(fn (Builder $early) => $early->where('status', BookingStatus::InProgress)
+                    ->whereHas('learningSession', fn (Builder $session) => $session->where('started_at', '<', $end))));
     }
 
     public function isCancellable(?CarbonInterface $at = null): bool
     {
         return $this->status === BookingStatus::Scheduled && $this->starts_at->gt($at ?? now());
+    }
+
+    public function billedMinutes(): ?int
+    {
+        $session = $this->learningSession;
+        if ($this->status === BookingStatus::Completed) {
+            return $session?->billed_minutes ?? $this->duration_minutes;
+        }
+
+        return $session?->billed_minutes ?? $session?->billableMinutes($this);
     }
 
     public function tutor(): BelongsTo

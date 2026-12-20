@@ -2,7 +2,7 @@
 @if ($bookings->isNotEmpty())
     @php
         $groups = $byDate
-            ? $bookings->getCollection()->groupBy(fn ($booking) => $booking->starts_at->setTimezone(config('app.timezone'))->format('l, d M Y'))
+            ? $bookings->getCollection()->groupBy(fn ($booking) => \App\Support\WorkspaceTime::format($booking->starts_at, 'l, d M Y'))
             : [$bookings->getCollection()];
     @endphp
     @foreach ($groups as $day => $sessions)
@@ -16,7 +16,7 @@
                         <p class="ws-note">{{ $teaching ? 'Teaching '.$booking->learner->name : 'Learning with '.$booking->tutor->name }}</p>
                         <p class="ws-note">
                             <x-workspace.booking-time :at="$booking->starts_at" :format="$byDate ? 'H:i T' : 'D, d M Y · H:i T'" />
-                            · {{ $booking->duration_minutes }} min · {{ \App\Support\TimeCredits::format($booking->duration_minutes) }} credits
+                            · {{ $booking->duration_minutes }} min · {{ \App\Support\TimeCredits::format($booking->duration_minutes) }} credits booked
                         </p>
                     </div>
                     <div class="ws-slot-actions">

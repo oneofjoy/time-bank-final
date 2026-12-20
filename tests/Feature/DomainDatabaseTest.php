@@ -134,9 +134,9 @@ class DomainDatabaseTest extends TestCase
         $this->rejects(fn () => $this->bookingRow($booking)->update(['learner_id' => $booking->tutor_id]));
         $this->rejects(fn () => $this->bookingRow($booking)->update(['skill_offering_id' => $otherOffering->id]));
         $this->rejects(fn () => $this->bookingRow($booking)->update(['availability_id' => $otherSlot->id]));
-        $this->rejects(fn () => $this->bookingRow($booking)->update(['duration_minutes' => 45]));
+        $this->rejects(fn () => $this->bookingRow($booking)->update(['duration_minutes' => 14]));
         $this->rejects(fn () => $this->bookingRow($booking)->update(['ends_at' => $booking->starts_at]));
-        $this->rejects(fn () => $otherOffering->update(['duration_minutes' => 15]));
+        $this->rejects(fn () => $otherOffering->update(['duration_minutes' => 121]));
         $this->rejects(fn () => $otherSlot->update(['ends_at' => $otherSlot->starts_at]));
         $this->rejects(fn () => Availability::factory()->for($booking->tutor, 'tutor')->create([
             'starts_at' => $booking->starts_at,
@@ -158,7 +158,7 @@ class DomainDatabaseTest extends TestCase
 
         $this->assertDatabaseCount('users', 2);
         $this->assertDatabaseCount('user_profiles', 2);
-        $this->assertDatabaseCount('skill_categories', 3);
+        $this->assertDatabaseCount('skill_categories', 4);
         $this->assertDatabaseCount('skill_offerings', 2);
         $this->assertDatabaseCount('availabilities', 4);
         $this->assertDatabaseCount('bookings', 4);

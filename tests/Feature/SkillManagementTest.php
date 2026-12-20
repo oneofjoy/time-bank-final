@@ -61,7 +61,7 @@ class SkillManagementTest extends TestCase
     {
         $skill = SkillOffering::factory()->create();
         $member = User::factory()->create();
-        $data = ['title' => 'Safe Title', 'description' => 'Example description', 'skill_category_id' => 9999, 'level' => 'expert', 'duration_minutes' => 45, 'is_active' => 0, 'tutor_id' => $skill->tutor_id];
+        $data = ['title' => 'Safe Title', 'description' => 'Example description', 'skill_category_id' => 9999, 'level' => 'expert', 'duration_minutes' => 14, 'is_active' => 0, 'tutor_id' => $skill->tutor_id];
         $this->actingAs($member)->post(route('workspace.skills.store'), $data)
             ->assertSessionHasErrors(['skill_category_id', 'duration_minutes', 'level', 'tutor_id']);
         $this->get(route('workspace.skills.show', $skill))->assertForbidden();
@@ -70,6 +70,20 @@ class SkillManagementTest extends TestCase
         $this->patch(route('workspace.skills.status', $skill), ['is_active' => '0'])->assertForbidden();
         $this->delete(route('workspace.skills.destroy', $skill), ['confirm' => '1'])->assertForbidden();
         $this->assertDatabaseCount('skill_offerings', 1);
+    }
+
+    public function test_skill_durations_accept_whole_minutes_within_the_booking_range(): void
+    {
+        $member = User::factory()->create();
+        $this->actingAs($member);
+        $fields = $this->fields() + ['is_active' => true];
+        foreach ([15, 17, 120] as $minutes) {
+            $this->post(route('workspace.skills.store'), ['duration_minutes' => $minutes] + $fields)->assertSessionHasNoErrors();
+            $this->assertDatabaseHas('skill_offerings', ['tutor_id' => $member->id, 'duration_minutes' => $minutes]);
+        }
+        foreach ([14, 17.5, 121] as $minutes) {
+            $this->postJson(route('workspace.skills.store'), ['duration_minutes' => $minutes] + $fields)->assertJsonValidationErrors('duration_minutes');
+        }
     }
 
     public function test_historical_booking_blocks_deletion_and_keeps_original_terms_after_edit(): void

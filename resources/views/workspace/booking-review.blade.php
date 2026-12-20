@@ -7,13 +7,13 @@
         <dl class="ws-data-grid ws-booking-facts">
             <div><dt>Session time</dt><dd><x-workspace.booking-time :at="$slot->starts_at" /></dd></div>
             <div><dt>Duration</dt><dd>{{ $skill->duration_minutes }} minutes</dd></div>
-            <div><dt>Booking cost</dt><dd>{{ \App\Support\TimeCredits::format($skill->duration_minutes) }} {{ $skill->duration_minutes === 60 ? 'Time Credit' : 'Time Credits' }}</dd></div>
+            <div><dt>Credits to reserve</dt><dd>{{ \App\Support\TimeCredits::format($skill->duration_minutes) }} {{ $skill->duration_minutes === 60 ? 'Time Credit' : 'Time Credits' }}</dd></div>
             <div><dt>Available balance</dt><dd>{{ \App\Support\TimeCredits::format($wallet?->available_minutes) }} Time Credits</dd></div>
         </dl>
         @if (! $wallet || $wallet->available_minutes < $skill->duration_minutes)
             <p class="ws-form-errors" role="status">You do not have enough available Time Credits to book this session.</p>
         @else
-            <p class="ws-note">The booking reserves the session cost until completion or an eligible cancellation.</p>
+            <p class="ws-note">Your review releases payment based on whole minutes spent, up to the booked duration. Unused credits return to your wallet.</p>
         @endif
         <form class="ws-action-row ws-booking-actions" method="post" action="{{ route('workspace.bookings.store') }}">
             @csrf

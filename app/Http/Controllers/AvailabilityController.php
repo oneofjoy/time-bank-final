@@ -63,7 +63,6 @@ class AvailabilityController extends Controller
         return view('workspace.availability-form', [
             'slot' => $slot,
             'skills' => $request->user()->skillOfferings()->where('is_active', true)->orderBy('title')->get(),
-            'timezone' => config('app.timezone'),
         ]);
     }
 }

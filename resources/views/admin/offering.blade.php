@@ -8,7 +8,7 @@
             'Tutor' => $skill->tutor->name, 'Category' => $skill->category->name,
             'Level' => ucfirst($skill->level->value), 'Duration' => $skill->duration_minutes.' min',
             'Status' => $skill->is_active ? 'Active' : 'Inactive', 'Bookings' => $skill->bookings_count,
-            'Created' => $skill->created_at?->toDateString(), 'Description' => $skill->description,
+            'Created' => \App\Support\WorkspaceTime::format($skill->created_at, 'Y-m-d'), 'Description' => $skill->description,
         ]" />
         @if ($skill->is_active)
             <div class="ws-booking-actions">

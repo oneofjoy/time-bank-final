@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\BookingStatus;
 use App\Models\Booking;
+use App\Models\LearningSession;
 use App\Support\LearningActivity;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -18,10 +19,13 @@ class WorkspaceController extends Controller
             ->forMembers([$member->id])
             ->where('status', BookingStatus::Scheduled)
             ->where('starts_at', '>=', now());
+        $elapsed = LearningSession::elapsedMinutesSql($member->getConnection()->getDriverName());
         $learned = $member->learningBookings()->where('status', BookingStatus::Completed)
-            ->selectRaw('COUNT(*) as sessions, SUM(duration_minutes) as minutes')->first();
+            ->leftJoin('learning_sessions', 'learning_sessions.booking_id', '=', 'bookings.id')
+            ->selectRaw("COUNT(*) as sessions, SUM(COALESCE({$elapsed}, bookings.duration_minutes)) as minutes")->first();
         $taught = $member->teachingBookings()->where('status', BookingStatus::Completed)
-            ->selectRaw('COUNT(*) as sessions, SUM(duration_minutes) as minutes')->first();
+            ->leftJoin('learning_sessions', 'learning_sessions.booking_id', '=', 'bookings.id')
+            ->selectRaw("COUNT(*) as sessions, SUM(COALESCE({$elapsed}, bookings.duration_minutes)) as minutes")->first();
         $skills = $member->skillOfferings();
 
         return view('workspace.index', [

@@ -33,7 +33,7 @@ if (($argv[1] ?? null) === 'worker') {
         $workflow = app(BookingWorkflow::class);
         match ($action) {
             'book' => $workflow->book($member, (int) $target, (int) $slotId),
-            'confirm' => $workflow->confirm($member, Booking::findOrFail($target)),
+            'confirm' => $workflow->confirm($member, Booking::findOrFail($target), 5),
             'cancel' => $workflow->cancel($member, Booking::findOrFail($target)),
             default => throw new LogicException('Unexpected race action.'),
         };
@@ -72,7 +72,7 @@ function offer(User $tutor, CarbonImmutable $start): array
     return [$skill->id, $slot->id];
 }
 
-function awaiting(User $learner, User $tutor): Booking
+function awaiting(User $learner, User $tutor, int $elapsedMinutes = 60): Booking
 {
     $workflow = app(BookingWorkflow::class);
     $start = CarbonImmutable::now()->subHours(3)->startOfMinute();
@@ -82,7 +82,7 @@ function awaiting(User $learner, User $tutor): Booking
         $booking = $workflow->book($learner, $skill, $slot);
         Date::setTestNow($start);
         $workflow->start($tutor, $booking);
-        Date::setTestNow($start->addHour());
+        Date::setTestNow($start->addMinutes($elapsedMinutes));
         $workflow->end($tutor, $booking);
 
         return $booking->refresh();
@@ -186,10 +186,11 @@ check(Booking::query()->forMembers([$shared->id])->count() === 1, 'The same memb
 
 $learner = member(60);
 $tutor = member();
-$booking = awaiting($learner, $tutor);
-race('repeated settlement', $learner->id, [['confirm', $learner->id, $booking->id], ['confirm', $learner->id, $booking->id]], 'session');
+$booking = awaiting($learner, $tutor, 12);
+race('repeated review for a shortened session', $learner->id, [['confirm', $learner->id, $booking->id], ['confirm', $learner->id, $booking->id]], 'session');
 check($booking->refresh()->status === BookingStatus::Completed && $booking->creditTransactions()->count() === 3, 'Settlement must append one debit and one credit.');
-check(balance($learner, 0, 0) && balance($tutor, 60, 0), 'Settlement must conserve the total balance.');
+check($booking->learningSession->learner_rating === 5 && $booking->learningSession->billed_minutes === 12, 'The review and billed duration must be stored exactly once.');
+check(balance($learner, 48, 0) && balance($tutor, 12, 0), 'A shortened session must transfer the billed credits and return the remainder exactly once.');
 
 $learner = member(60);
 $tutor = member();

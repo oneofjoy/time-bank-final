@@ -14,7 +14,7 @@ class IntegrityAudit
     {
         $balances = DB::table('wallets')->selectRaw('SUM(available_minutes) AS available, SUM(reserved_minutes) AS reserved')->first();
         $amounts = DB::table('credit_transactions')
-            ->whereIn('type', [CreditMovement::StarterGrant, CreditMovement::SettlementCredit, CreditMovement::Refund])
+            ->whereIn('type', [CreditMovement::StarterGrant, CreditMovement::SettlementCredit, CreditMovement::Refund, CreditMovement::SettlementDebit])
             ->groupBy('type')->selectRaw('type, SUM(available_delta_minutes) AS total')->pluck('total', 'type');
 
         return [
@@ -22,7 +22,7 @@ class IntegrityAudit
             'Available minutes' => (int) $balances->available,
             'Reserved minutes' => (int) $balances->reserved,
             'Teaching minutes settled' => (int) ($amounts[CreditMovement::SettlementCredit->value] ?? 0),
-            'Minutes refunded' => (int) ($amounts[CreditMovement::Refund->value] ?? 0),
+            'Minutes returned to learners' => (int) ($amounts[CreditMovement::Refund->value] ?? 0) + (int) ($amounts[CreditMovement::SettlementDebit->value] ?? 0),
         ];
     }
 
@@ -107,12 +107,13 @@ class IntegrityAudit
     {
         return DB::table('credit_transactions as t')->leftJoin('wallets as w', 't.wallet_id', '=', 'w.id')
             ->leftJoin('bookings as b', 't.booking_id', '=', 'b.id')
+            ->leftJoin('learning_sessions as s', 'b.id', '=', 's.booking_id')
             ->whereRaw("w.id IS NULL OR (t.type = 'starter_grant' AND (t.booking_id IS NOT NULL OR t.available_delta_minutes <= 0 OR t.reserved_delta_minutes <> 0))
                 OR (t.type <> 'starter_grant' AND (b.id IS NULL OR
                    (t.type = 'reserve' AND (w.user_id <> b.learner_id OR t.available_delta_minutes <> -b.duration_minutes OR t.reserved_delta_minutes <> b.duration_minutes))
                 OR (t.type = 'refund' AND (w.user_id <> b.learner_id OR t.available_delta_minutes <> b.duration_minutes OR t.reserved_delta_minutes <> -b.duration_minutes))
-                OR (t.type = 'settlement_debit' AND (w.user_id <> b.learner_id OR t.available_delta_minutes <> 0 OR t.reserved_delta_minutes <> -b.duration_minutes))
-                OR (t.type = 'settlement_credit' AND (w.user_id <> b.tutor_id OR t.available_delta_minutes <> b.duration_minutes OR t.reserved_delta_minutes <> 0))))")
+                OR (t.type = 'settlement_debit' AND (w.user_id <> b.learner_id OR t.available_delta_minutes <> b.duration_minutes - COALESCE(s.billed_minutes, b.duration_minutes) OR t.reserved_delta_minutes <> -b.duration_minutes))
+                OR (t.type = 'settlement_credit' AND (w.user_id <> b.tutor_id OR t.available_delta_minutes <> COALESCE(s.billed_minutes, b.duration_minutes) OR t.reserved_delta_minutes <> 0))))")
             ->select('t.id');
     }
 
@@ -123,7 +124,11 @@ class IntegrityAudit
                 OR (b.status IN ('scheduled','cancelled') AND (s.started_at IS NOT NULL OR s.ended_at IS NOT NULL OR s.confirmed_at IS NOT NULL))
                 OR (b.status = 'in_progress' AND (s.started_at IS NULL OR s.ended_at IS NOT NULL OR s.confirmed_at IS NOT NULL))
                 OR (b.status = 'awaiting_confirmation' AND (s.started_at IS NULL OR s.ended_at IS NULL OR s.confirmed_at IS NOT NULL))
-                OR (b.status = 'completed' AND (s.started_at IS NULL OR s.ended_at IS NULL OR s.confirmed_at IS NULL))")
+                OR (b.status = 'completed' AND (s.started_at IS NULL OR s.ended_at IS NULL OR s.confirmed_at IS NULL))
+                OR (s.billed_minutes IS NOT NULL AND (s.ended_at IS NULL OR s.billed_minutes < 0 OR s.billed_minutes > b.duration_minutes))
+                OR (s.learner_rating IS NOT NULL AND (b.status <> 'completed' OR s.billed_minutes IS NULL OR s.learner_rating NOT BETWEEN 1 AND 5))
+                OR (b.status = 'completed' AND s.billed_minutes IS NOT NULL AND s.learner_rating IS NULL)
+                OR (s.learner_comment IS NOT NULL AND s.learner_rating IS NULL)")
             ->select('b.id');
     }
 }

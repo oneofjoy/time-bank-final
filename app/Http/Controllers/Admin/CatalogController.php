@@ -9,6 +9,7 @@ use App\Http\Requests\Admin\MonitorRequest;
 use App\Models\SkillCategory;
 use App\Models\SkillOffering;
 use App\Models\User;
+use App\Support\WorkspaceTime;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
@@ -107,7 +108,7 @@ class CatalogController extends Controller
             ->through(fn (SkillOffering $skill) => [
                 [$skill->title, route('admin.offerings.show', $skill)], $skill->tutor->name,
                 $skill->category->name, ucfirst($skill->level->value), $skill->duration_minutes.' min',
-                $skill->is_active ? 'Active' : 'Inactive', $skill->bookings_count, $skill->created_at?->toDateString(),
+                $skill->is_active ? 'Active' : 'Inactive', $skill->bookings_count, WorkspaceTime::format($skill->created_at, 'Y-m-d'),
             ]);
 
         return view('admin.list', [

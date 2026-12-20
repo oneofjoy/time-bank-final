@@ -1,7 +1,7 @@
 @extends('layouts.workspace', ['title' => 'My Schedule'])
 
 @section('content')
-    <x-workspace.page-header title="My Schedule" description="See learning and teaching appointments. Times are shown in {{ config('app.timezone') }}." />
+    <x-workspace.page-header title="My Schedule" description="See learning and teaching appointments. Times are shown in WIB." />
     <x-workspace.card title="Schedule filters">
         <x-workspace.form-errors />
         <form class="ws-form" action="{{ route('workspace.schedule') }}" method="get">

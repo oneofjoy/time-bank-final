@@ -9,6 +9,7 @@ use App\Models\LearningSession;
 use App\Models\SkillOffering;
 use App\Models\User;
 use Closure;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -76,8 +77,19 @@ class BookingWorkflow
     {
         $this->change($tutor, $booking, 'teach', function (Booking $locked, LearningSession $session): void {
             $now = now();
-            if ($locked->status !== BookingStatus::Scheduled || $now->lt($locked->starts_at)) {
-                throw ValidationException::withMessages(['session' => 'A scheduled session can start at or after its booked start time.']);
+            if ($locked->status !== BookingStatus::Scheduled) {
+                throw ValidationException::withMessages(['session' => 'Only a scheduled session can be started.']);
+            }
+
+            if ($now->lt($locked->starts_at)) {
+                $conflict = Booking::query()->forMembers([$locked->learner_id, $locked->tutor_id])
+                    ->whereKeyNot($locked->id)
+                    ->where(fn (Builder $busy) => $busy->where('status', BookingStatus::InProgress)
+                        ->orWhere(fn (Builder $scheduled) => $scheduled->blocking()->overlapping($now, $locked->starts_at)))
+                    ->exists();
+                if ($conflict) {
+                    throw ValidationException::withMessages(['session' => 'You can start early once both participants are free until the scheduled start.']);
+                }
             }
 
             $session->forceFill(['started_at' => $now])->save();
@@ -93,21 +105,33 @@ class BookingWorkflow
                 throw ValidationException::withMessages(['session' => 'Only an ongoing session can be ended.']);
             }
 
-            $session->forceFill(['ended_at' => $now])->save();
+            $session->forceFill([
+                'ended_at' => $now,
+                'billed_minutes' => $session->billableMinutes($locked, $now),
+            ])->save();
             $locked->forceFill(['status' => BookingStatus::AwaitingConfirmation])->save();
         });
     }
 
-    public function confirm(User $learner, Booking $booking): void
+    public function confirm(User $learner, Booking $booking, int $rating, ?string $comment = null): void
     {
-        $this->change($learner, $booking, 'confirm', function (Booking $locked, LearningSession $session): void {
+        $this->change($learner, $booking, 'confirm', function (Booking $locked, LearningSession $session) use ($rating, $comment): void {
             $now = now();
-            if ($locked->status !== BookingStatus::AwaitingConfirmation || ! $session->ended_at || $now->lt($session->ended_at)) {
-                throw ValidationException::withMessages(['session' => 'The tutor must end the session before you can confirm it once.']);
+            if ($locked->status !== BookingStatus::AwaitingConfirmation || ! $session->started_at || ! $session->ended_at || $now->lt($session->ended_at)) {
+                throw ValidationException::withMessages(['session' => 'The tutor must end the session before you can review it once.']);
+            }
+            if ($rating < 1 || $rating > 5) {
+                throw ValidationException::withMessages(['rating' => 'Choose a rating from 1 to 5.']);
             }
 
-            $this->ledger->settle($locked);
-            $session->forceFill(['confirmed_at' => $now])->save();
+            $billedMinutes = $session->billed_minutes ?? $session->billableMinutes($locked);
+            $session->forceFill([
+                'learner_rating' => $rating,
+                'learner_comment' => $comment,
+                'billed_minutes' => $billedMinutes,
+                'confirmed_at' => $now,
+            ])->save();
+            $this->ledger->settle($locked, $billedMinutes);
             $locked->forceFill(['status' => BookingStatus::Completed])->save();
         });
     }

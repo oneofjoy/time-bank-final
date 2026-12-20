@@ -78,6 +78,8 @@ php artisan migrate:status
 php artisan db:seed
 ```
 
+The category seed includes **Other** for skills that do not fit a named category.
+
 To populate a local demo database with the two sample members and four booking scenarios, run:
 
 ```powershell

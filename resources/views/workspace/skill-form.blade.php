@@ -29,12 +29,10 @@
                             <option value="{{ $level->value }}" @selected(\App\Support\FormInput::old('level', $skill->level?->value) === $level->value)>{{ ucfirst($level->value) }}</option>
                         @endforeach
                     </x-workspace.select>
-                    <x-workspace.select id="skill-duration" name="duration_minutes" label="Session duration" required>
-                        <option value="">Select a duration</option>
-                        @foreach (config('timebank.session_durations') as $minutes)
-                            <option value="{{ $minutes }}" @selected((string) \App\Support\FormInput::old('duration_minutes', $skill->duration_minutes) === (string) $minutes)>{{ $minutes }} minutes</option>
-                        @endforeach
-                    </x-workspace.select>
+                    <x-workspace.field id="skill-duration" name="duration_minutes" label="Duration (minutes)" type="number"
+                        :value="\App\Support\FormInput::old('duration_minutes', $skill->duration_minutes)" step="1"
+                        :min="config('timebank.min_session_minutes')" :max="config('timebank.max_session_minutes')"
+                        :placeholder="config('timebank.min_session_minutes').'–'.config('timebank.max_session_minutes')" required />
                 </div>
                 <x-workspace.field id="skill-cover" name="cover" label="Cover image (optional)" type="file" accept="image/jpeg,image/png,image/webp"
                     aria-describedby="skill-cover-help" data-image-file />
